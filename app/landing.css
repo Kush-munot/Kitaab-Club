@@ -1,0 +1,18 @@
+.landing header { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
+.landing header a { font-weight: 700; }
+.hero { display: grid; gap: 40px; align-items: center; padding: 48px 0 56px; }
+.hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.1; }
+.hero .muted { font-size: 17px; line-height: 1.6; max-width: 46ch; margin: 0 0 24px; }
+.tagline { margin: 0 0 12px; color: var(--red); font-weight: 700; }
+.leaf { margin: 0; justify-self: center; max-width: 380px; background: var(--card); padding: 36px 28px; border-radius: 4px 16px 16px 4px; box-shadow: inset 8px 0 rgba(0,0,0,.06), 0 18px 40px rgba(0,0,0,.14); transform: rotate(1.5deg); font-size: 20px; line-height: 2; }
+.leaf mark { background: var(--yellow); color: inherit; padding: 2px 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.leaf figcaption { font-size: 13px; color: var(--mute); }
+.grid { list-style: none; margin: 16px 0 48px; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.grid h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 17px; }
+.grid p { margin: 0; line-height: 1.6; }
+.soon { font-size: 11px; text-transform: uppercase; border: 1px solid var(--line); border-radius: 20px; padding: 2px 10px; color: var(--mute); }
+.closing { text-align: center; padding: 16px 0 32px; }
+.closing h2 { margin-bottom: 18px; font-size: 24px; }
+@media (min-width: 800px) {
+  .hero { grid-template-columns: 1.3fr 1fr; padding: 80px 0; }
+}

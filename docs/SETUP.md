@@ -1,0 +1,21 @@
+# Run it locally
+
+1. Install Node 20.9 or newer.
+2. Copy `.env.example` to `.env.local` and fill in the values. Never commit that file.
+3. `npm install`
+4. `npm run dev`, then open http://localhost:3000
+
+Capture needs `SARVAM_API_KEY` and a signed-in user.
+
+# Supabase
+
+The app uses the hosted project directly.
+
+1. `npx supabase login`, then `npx supabase link --project-ref namxyowbqqzopvocetkn`
+2. Database changes: `npx supabase migration new <name>`, edit the file, preview with `npx supabase db push --dry-run`, then `npx supabase db push`
+3. Auth settings live in `supabase/config.jsonc`: preview with `npx supabase config diff`, then `npx supabase config push`
+
+# Sign-in
+
+Email and password, with no confirmation email, so anyone can create an account with any address.
+There is no password reset: Supabase's built-in email sender only delivers to your own team.

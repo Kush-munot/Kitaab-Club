@@ -1,0 +1,17 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // "supabase config push" changes only the settings declared in this file.
+  "project_id": "Kitaab-Club",
+  "db": { "major_version": 17 },
+  "auth": {
+    // Change this when the app is deployed.
+    "site_url": "http://localhost:3000",
+    "minimum_password_length": 8,
+    "password_requirements": "lower_upper_letters_digits_symbols",
+    "email": {
+      "enabled": true,
+      // Off because the built-in email sender cannot reach the public.
+      "enable_confirmations": false
+    }
+  }
+}
