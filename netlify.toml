@@ -4,3 +4,6 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Public by design: Next.js inlines NEXT_PUBLIC_ values into the browser bundle.
+  # Never list a real secret here (SARVAM_API_KEY must stay scanned).
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
