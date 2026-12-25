@@ -18,4 +18,4 @@ The app uses the hosted project directly.
 # Sign-in
 
 Email and password, with no confirmation email, so anyone can create an account with any address.
-There is no password reset: Supabase's built-in email sender only delivers to your own team.
+Password reset sends an email. Supabase's built-in sender only delivers to your own team's addresses, at 2 emails an hour, so set up your own SMTP sender before others need it.

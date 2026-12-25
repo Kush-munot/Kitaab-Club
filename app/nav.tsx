@@ -3,16 +3,31 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const icons = {
+  Home: "M3 11 12 4l9 7M5 10v10h14V10",
+  Capture: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  Shelf: "M5 4v16M10 4v16M15 5l4 15",
+  Ask: "M4 5h16v11H10l-5 4v-4H4z",
+};
+
+function Icon({ name }: { name: keyof typeof icons }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={icons[name]} />
+    </svg>
+  );
+}
+
 // The app's tab bar. The landing and sign-in pages go without it.
 export default function Nav() {
   const path = usePathname();
-  if (path === "/" || path === "/login") return null;
+  if (["/", "/login", "/forgot-password", "/reset-password"].includes(path)) return null;
   return (
     <nav aria-label="Main">
-      <Link href="/home">Home</Link>
-      <Link href="/capture">Capture</Link>
-      <span aria-disabled="true">Shelf soon</span>
-      <span aria-disabled="true">Ask soon</span>
+      <Link href="/home" aria-current={path === "/home" ? "page" : undefined}><Icon name="Home" />Home</Link>
+      <Link href="/capture" aria-current={path === "/capture" ? "page" : undefined}><Icon name="Capture" />Capture</Link>
+      <span aria-disabled="true" title="Coming soon"><Icon name="Shelf" />Shelf</span>
+      <span aria-disabled="true" title="Coming soon"><Icon name="Ask" />Ask</span>
     </nav>
   );
 }

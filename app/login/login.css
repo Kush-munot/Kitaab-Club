@@ -5,7 +5,7 @@
 .auth { width: 100%; max-width: 400px; margin: 0 auto auto; padding-bottom: 48px; }
 .inspire { margin: 0; font-size: clamp(32px, 3.6vw, 48px); font-weight: 700; line-height: 1.35; }
 .inspire mark { background: var(--yellow); color: var(--ink); padding: 0 8px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.inspire.small { width: 100%; max-width: 400px; margin: 16px auto 28px; padding: 24px 20px; border-radius: 16px; background: #2E4858; color: #fff; font-size: 24px; line-height: 1.6; }
+.inspire.small { width: 100%; max-width: 400px; margin: 16px auto 28px; padding: 24px 20px; border-radius: 16px; background: var(--red); color: #fff; font-size: 24px; line-height: 1.6; }
 .rules { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; font-weight: 500; color: var(--mute); }
 .rules li::before { content: "○ "; }
 .rules li.met { color: #2E6B3F; font-weight: 700; }
@@ -25,14 +25,15 @@
 .password input { padding-right: 70px; }
 .password button { position: absolute; inset: 0 4px 0 auto; padding: 0 12px; border: 0; background: none; color: var(--mute); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .alert { margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--red); color: var(--red); background: var(--card); font-size: 14px; font-weight: 700; }
+.forgot { align-self: flex-end; margin-top: -8px; font-size: 14px; font-weight: 700; color: var(--red); }
 @media (min-width: 800px) {
   .login { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
-  .login > aside { display: flex; flex-direction: column; justify-content: space-between; padding: 40px 48px; background: #2E4858; color: #fff; }
+  .login > aside { display: flex; flex-direction: column; justify-content: space-between; padding: 40px 48px; background: var(--red); color: #fff; }
   .login .back, .login .inspire.small { display: none; }
   .auth { margin: auto; }
   .brand { font-size: 18px; font-weight: 700; text-decoration: none; }
   .login blockquote { margin: 0; font-size: 26px; line-height: 2.1; }
   .login blockquote mark { background: var(--yellow); color: var(--ink); padding: 4px 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-  .login blockquote footer { font-size: 14px; opacity: .8; }
-  .login .tagline { margin: 0; color: #fff; opacity: .9; }
+  .login blockquote footer { font-size: 14px; opacity: .85; }
+  .login .tagline { margin: 0; color: var(--yellow); }
 }

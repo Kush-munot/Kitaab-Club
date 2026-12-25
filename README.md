@@ -8,7 +8,7 @@ You underline something in a book, photograph it, and never find it again. Kitaa
 
 ## What works today
 
-- Landing page and email and password sign-in
+- Landing page, email and password sign-in, and password reset
 - Photograph a page: marker highlights are detected, and you can add or erase them with a finger
 - Only the highlighted parts are sent to Sarvam Parse, in English, Hindi or Sanskrit
 - Edit the text that comes back
