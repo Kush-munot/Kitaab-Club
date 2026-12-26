@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { PointerEvent, useRef, useState } from "react";
-import { CELL, Grid, bounds, detectHighlights, passageRects, paint } from "@/lib/highlight";
+import { ChangeEvent, PointerEvent, useRef, useState } from "react";
+import { CELL, Grid, passageRects, paint } from "@/lib/highlight";
+import { Quad } from "@/lib/page";
+import { analyse, cropHighlights, openPhoto, pageCorners, readImage } from "@/lib/read-image";
+import SaveForm from "./save-form";
+import Scanner from "./scanner";
 
-const MAX_SIDE = 1600;
+// Joins a passage that runs onto the next page, mending a word split by a hyphen.
+const join = (first: string, next: string) => (first.endsWith("-") ? first.slice(0, -1) + next : `${first} ${next}`);
 
 export default function Capture() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -19,7 +24,10 @@ export default function Capture() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [text, setText] = useState<string | null>(null);
+  const [firstPage, setFirstPage] = useState("");
   const [seconds, setSeconds] = useState(0);
+  const [reads, setReads] = useState(0);
+  const [scan, setScan] = useState<{ source: HTMLCanvasElement; corners: Quad } | null>(null);
 
   function draw() {
     const canvas = canvasRef.current!, g = grid.current!;
@@ -32,36 +40,55 @@ export default function Capture() {
   }
 
   async function load(file: File) {
-    setNote(""); setText(null);
-    let bitmap: ImageBitmap;
+    setNote(""); setText(null); setScan(null);
     try {
-      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    } catch {
-      return setNote("This file could not be opened. Use a JPEG or PNG photo.");
+      const { source } = await openPhoto(file);
+      const { corners, worthCropping } = pageCorners(source);
+      if (!worthCropping) return show(source);
+      setHasPhoto(false);
+      setScan({ source, corners });
+    } catch (e) {
+      setNote((e as Error).message);
     }
-    const scale = MAX_SIDE / Math.max(bitmap.width, bitmap.height);
-    const source = document.createElement("canvas");
-    source.width = Math.round(bitmap.width * scale);
-    source.height = Math.round(bitmap.height * scale);
-    const ctx = source.getContext("2d", { willReadFrequently: true })!;
-    ctx.drawImage(bitmap, 0, 0, source.width, source.height);
+  }
+
+  // Puts a photo or cropped page on screen and marks any highlights in it.
+  function show(source: HTMLCanvasElement) {
+    const opened = analyse(source);
     photo.current = source;
-    grid.current = detectHighlights(ctx.getImageData(0, 0, source.width, source.height).data, source.width, source.height);
+    grid.current = opened.grid;
     history.current = [];
     canvasRef.current!.width = source.width;
     canvasRef.current!.height = source.height;
+    setScan(null);
+    setText(null);
     setHasPhoto(true);
     draw();
-    const found = passageRects(grid.current).length;
+    const found = passageRects(opened.grid).length;
     setPassages(found);
-    setNote(found ? `Found ${found} highlighted ${found === 1 ? "passage" : "passages"}. Adjust with your finger if needed.`
-      : "No highlight found. Run your finger over the lines you want.");
+    setNote((opened.blurry ? "This photo looks blurry. Retake it if the text comes out wrong. " : "")
+      + (found ? `Found ${found} highlighted ${found === 1 ? "passage" : "passages"}. Adjust with your finger if needed.`
+        : "No highlight found. Run your finger over the lines you want."));
+  }
+
+  function recrop() {
+    const source = photo.current!;
+    setHasPhoto(false);
+    setText(null);
+    setNote("");
+    setScan({ source, corners: pageCorners(source).corners });
+  }
+
+  function pick(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // so the same photo can be picked again
+    if (file) load(file);
   }
 
   function point(e: PointerEvent<HTMLCanvasElement>) {
     const canvas = e.currentTarget, box = canvas.getBoundingClientRect();
     const scale = canvas.width / box.width;
-    return { x: (e.clientX - box.left) * scale, y: (e.clientY - box.top) * scale, radius: 12 * scale };
+    return { x: (e.clientX - box.left) * scale, y: (e.clientY - box.top) * scale, radius: 9.6 * scale };
   }
 
   function stroke(e: PointerEvent<HTMLCanvasElement>) {
@@ -96,65 +123,55 @@ export default function Capture() {
     setPassages(passageRects(grid.current!).length);
   }
 
-  // Only the marked parts leave the device: a white page with those pieces copied in.
-  function highlightImage(): Promise<Blob> {
-    const source = photo.current!;
-    const groups = passageRects(grid.current!);
-    const gap = 40, pad = 24;
-    const boxes = groups.map(bounds);
-    const out = document.createElement("canvas");
-    out.width = Math.max(...boxes.map((b) => b.w)) + pad * 2;
-    out.height = boxes.reduce((h, b) => h + b.h + gap, pad * 2 - gap);
-    const ctx = out.getContext("2d")!;
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, out.width, out.height);
-    let top = pad;
-    groups.forEach((rects, i) => {
-      const box = boxes[i];
-      for (const r of rects) ctx.drawImage(source, r.x, r.y, r.w, r.h, pad + r.x - box.x, top + r.y - box.y, r.w, r.h);
-      top += box.h + gap;
-    });
-    return new Promise((resolve) => out.toBlob((b) => resolve(b!), "image/jpeg", 0.92));
+  // Removes every mark, so only what the reader paints is sent. Undo brings them back.
+  function clear() {
+    history.current.push(grid.current!.mask.slice());
+    grid.current!.mask.fill(0);
+    draw();
+    setPassages(0);
   }
 
   async function read() {
     setBusy(true); setText(null); setNote("Reading your lines…");
     const started = Date.now();
     try {
-      const form = new FormData();
-      form.set("file", await highlightImage(), "highlight.jpg");
-      form.set("language", language);
-      const submitted = await (await fetch("/api/parse", { method: "POST", body: form })).json();
-      if (submitted.error) throw new Error(submitted.error);
-      for (let tries = 0; tries < 45; tries++) {
-        await new Promise((r) => setTimeout(r, 2000));
-        const state = await (await fetch(`/api/parse/${submitted.jobId}`)).json();
-        if (state.error) throw new Error(state.error);
-        if (!state.done) continue;
-        setText(state.text);
-        setSeconds(Math.round((Date.now() - started) / 1000));
-        setNote(state.text ? "" : "No text came back. Try a sharper photo.");
-        return;
-      }
-      throw new Error("This is taking too long. Try again.");
+      const result = await readImage(await cropHighlights(photo.current!, grid.current!), language);
+      setText(firstPage && result ? join(firstPage, result) : result);
+      setReads((n) => n + 1);
+      setSeconds(Math.round((Date.now() - started) / 1000));
+      setNote(result ? "" : "No text came back. Try a sharper photo.");
     } catch (e) {
       setNote((e as Error).message);
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
+  }
+
+  function nextPage() {
+    setFirstPage(text!.trim());
+    setText(null);
+    setHasPhoto(false);
+    setNote("Now photograph the next page and highlight the rest of the passage.");
   }
 
   return (
     <main className="page">
-      <Link href="/" className="back">‹ Back</Link>
+      <Link href="/home" className="back">‹ Back</Link>
       <h1>Highlight the line you liked</h1>
 
       <div className="capture">
         <div>
-          <label className={hasPhoto ? "btn ghost" : "btn"}>
-            {hasPhoto ? "Change photo" : "Take or choose a photo"}
-            <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} />
-          </label>
+          {/* Two inputs: Android's picker for a plain image input offers no camera. */}
+          <div className="row wrap">
+            <label className={hasPhoto ? "btn ghost" : "btn"}>
+              {hasPhoto ? "Retake" : "Take a photo"}
+              <input type="file" accept="image/*" capture="environment" hidden disabled={busy} onChange={pick} />
+            </label>
+            <label className="btn ghost">
+              Choose from gallery
+              <input type="file" accept="image/*" hidden disabled={busy} onChange={pick} />
+            </label>
+          </div>
+          {scan && <Scanner source={scan.source} corners={scan.corners} onDone={show} />}
           <canvas
             ref={canvasRef} hidden={!hasPhoto} className="photo" aria-label="Book page. Drag to mark lines."
             onPointerDown={down} onPointerMove={stroke} onPointerUp={up} onPointerCancel={up}
@@ -164,10 +181,12 @@ export default function Capture() {
         {hasPhoto && (
           <div className="side">
             <p className="note" role="status">{note}</p>
-            <div className="row">
+            <div className="row wrap">
               <button className="chip" aria-pressed={mode === "add"} onClick={() => setMode("add")}>Highlight</button>
               <button className="chip" aria-pressed={mode === "erase"} onClick={() => setMode("erase")}>Erase</button>
               <button className="chip" onClick={undo}>Undo</button>
+              <button className="chip" onClick={clear}>Clear</button>
+              <button className="chip" disabled={busy} onClick={recrop}>Crop</button>
             </div>
             <p className="hint">To scroll, swipe outside the photo.</p>
             <label className="field">Language
@@ -182,12 +201,14 @@ export default function Capture() {
             {text !== null && (
               <label className="field">Your line (edit if needed)
                 <textarea value={text} rows={8} onChange={(e) => setText(e.target.value)} />
-                <span className="hint">Read in {seconds} seconds. Saving comes with sign in, next.</span>
+                <span className="hint">Read in {seconds} seconds.{firstPage && " Check where the two pages join."}</span>
               </label>
             )}
+            {!!text && !firstPage && <button className="chip" onClick={nextPage}>Add next page</button>}
+            {text !== null && <SaveForm key={reads} text={text} language={language} />}
           </div>
         )}
-        {!hasPhoto && note && <p className="note" role="alert">{note}</p>}
+        {!hasPhoto && note && <p className="note" role="status">{note}</p>}
       </div>
     </main>
   );

@@ -1,0 +1,52 @@
+# Architecture decision records
+
+Read this index before changing how the app works. Each record says what was decided, why, and what you must not break.
+
+| ADR | Decision | Read it when touching |
+|---|---|---|
+| [0001](0001-stack-and-hosting.md) | Next.js, Supabase, Netlify | dependencies, config, deploys |
+| [0002](0002-auth-and-data-access.md) | Row Level Security is the access boundary | sign-in, tables, queries |
+| [0003](0003-photos-stay-on-device.md) | Highlights are detected in the browser | capture, highlighting |
+| [0004](0004-sarvam-on-the-server.md) | All Sarvam calls go through our API routes | OCR, AI features |
+| [0005](0005-ai-never-rewrites-saved-text.md) | AI picks and labels, never rewrites quotes | search, Ask, share, recaps |
+| [0006](0006-limiting-sarvam-spend.md) | Daily scan limit (AI text calls are not capped) | API routes, quotas |
+| [0007](0007-reading-streak.md) | Streak rules | streak, `reading_days` |
+| [0008](0008-journey-and-recaps.md) | Timeline, badges and recaps | journey, book status, `recaps` |
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `app/capture/` | Photo, highlight, read, save (with cover scan) |
+| `app/journey/` | Timeline, badges, book story, recaps |
+| `app/library/import/` | Reading up to 10 old photos |
+| `app/library/`, `app/ask/`, `app/home/` | Signed-in screens |
+| `app/line-card.tsx` | A saved line: share, translate, listen. Up to 3 tags: right of the book and page on desktop (800 px and up), on their own line on phones |
+| `app/share-button.tsx`, `lib/share-image.ts` | Share card |
+| `app/action.tsx` | Icon-with-label buttons on line cards. Keep the labels: phones have no tooltips |
+| `app/mic.tsx`, `app/api/transcribe/` | Voice input |
+| `app/api/parse/` | Sarvam Parse (OCR) |
+| `app/api/ai/` | Tags, Ask, captions, translation, speech, cover details, recaps |
+| `lib/read-image.ts` | Open a photo, blur check, crop, call Parse |
+| `lib/page.ts`, `app/capture/scanner.tsx` | Finding and flattening the page |
+| `lib/highlight.ts` | Highlight detection and crop rectangles |
+| `lib/books.ts` | Shared types, tag list, streak |
+| `supabase/migrations/` | Database schema |
+
+Product plan: [../FEATURES.md](../FEATURES.md). It is the original plan; some details differ from what was built. Setup: [../SETUP.md](../SETUP.md).
+
+## Checking a change
+
+- `npm run typecheck` and `npm run build`. There is no test suite.
+- Signed-in screens need a person to sign in.
+- Photo reads cost credits and count against the daily limit.
+
+## Keeping records current
+
+Every change to the project updates these docs before the work is finished.
+
+- **Change within a decision** (a feature, fix or new limit): edit the matching record, and this index if files or folders moved.
+- **New decision:** add a record with Status, Context, Decision and Consequences. Number it next in line and add it to the table.
+- **Reversed decision:** write a new record and mark the old one "Superseded by NNNN".
+
+These records were written on 26 December 2026, after the decisions, from the code, comments and docs.

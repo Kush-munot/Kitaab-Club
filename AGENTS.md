@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project decisions
+
+Before changing how the app works, read [docs/adr/README.md](docs/adr/README.md) and the records it lists for the area you are touching. **Every change to the project updates the ADRs in the same piece of work**, following "Keeping records current" in that index.

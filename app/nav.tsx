@@ -8,6 +8,7 @@ const icons = {
   Capture: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
   Shelf: "M5 4v16M10 4v16M15 5l4 15",
   Ask: "M4 5h16v11H10l-5 4v-4H4z",
+  Journey: "M6 3v18M6 6h12l-3 3 3 3H6",
 };
 
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -26,8 +27,9 @@ export default function Nav() {
     <nav aria-label="Main">
       <Link href="/home" aria-current={path === "/home" ? "page" : undefined}><Icon name="Home" />Home</Link>
       <Link href="/capture" aria-current={path === "/capture" ? "page" : undefined}><Icon name="Capture" />Capture</Link>
-      <span aria-disabled="true" title="Coming soon"><Icon name="Shelf" />Shelf</span>
-      <span aria-disabled="true" title="Coming soon"><Icon name="Ask" />Ask</span>
+      <Link href="/library" aria-current={path === "/library" ? "page" : undefined}><Icon name="Shelf" />Library</Link>
+      <Link href="/journey" aria-current={path.startsWith("/journey") ? "page" : undefined}><Icon name="Journey" />Journey</Link>
+      <Link href="/ask" aria-current={path === "/ask" ? "page" : undefined}><Icon name="Ask" />Ask</Link>
     </nav>
   );
 }

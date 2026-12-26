@@ -1,0 +1,19 @@
+# 0005. AI picks and labels, never rewrites quotes
+
+**Status:** Accepted
+
+## Context
+People save exact lines. A paraphrased or invented quote would break trust.
+
+## Decision
+- Tags are chosen from the fixed list in `lib/books.ts`; anything else the model says is dropped. Tagging happens once, at save, and a failure does not block the save.
+- Ask sends the newest 150 lines (300 characters each) and gets back numbers. The app shows the matching rows from the database word for word.
+- Library search runs in the browser with no AI.
+- The share image is drawn on a canvas from the saved text. A suggested caption is separate and editable, and can be copied. Copying falls back to `execCommand` because the clipboard API is missing on plain `http`.
+
+## Consequences
+- Never display model output as the user's saved text.
+- Saved lines are untrusted input to prompts. Keep parsing model replies strictly.
+- Translations and recaps are labelled as machine-written. A translation is shown, not saved, except a Sanskrit line's meaning, which the reader can edit before saving it as the note.
+- Cover details are suggestions the reader confirms.
+- Ask does not see lines older than the newest 150.

@@ -24,9 +24,36 @@ export function detectHighlights(rgba: Uint8ClampedArray, width: number, height:
   const mask = new Uint8Array(cols * rows);
   for (let c = 0; c < mask.length; c++) mask[c] = hit[c] / total[c] > 0.3 ? 1 : 0;
   const grid = { cols, rows, mask };
-  // Drop specks (coloured dust, a red page number).
-  for (const group of components(grid)) if (group.length < 20) for (const c of group) mask[c] = 0;
+  // Drop specks (coloured dust, a red page number) and coloured things that are not
+  // marker ink on a page, such as a tablecloth or fingers.
+  for (const group of components(grid)) {
+    if (group.length < 20 || !looksLikeMarker(group, cols, rgba, width, height)) for (const c of group) mask[c] = 0;
+  }
   return grid;
+}
+
+// A marked passage is wider than it is tall and has plain paper around it.
+function looksLikeMarker(group: number[], cols: number, rgba: Uint8ClampedArray, width: number, height: number) {
+  let x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
+  for (const c of group) {
+    const x = (c % cols) * CELL, y = Math.floor(c / cols) * CELL;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x + CELL); y1 = Math.max(y1, y + CELL);
+  }
+  if (x1 - x0 <= y1 - y0) return false;
+  const margin = 40;
+  let around = 0, paper = 0;
+  for (let y = Math.max(0, y0 - margin); y < Math.min(height, y1 + margin); y += 2) {
+    for (let x = Math.max(0, x0 - margin); x < Math.min(width, x1 + margin); x += 2) {
+      if (x >= x0 && x < x1 && y >= y0 && y < y1) continue;
+      const i = (y * width + x) * 4;
+      const max = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
+      around++;
+      // Light and nearly colourless, allowing for shadow.
+      if (max > 110 && max - Math.min(rgba[i], rgba[i + 1], rgba[i + 2]) < 45) paper++;
+    }
+  }
+  return around === 0 || paper / around > 0.6;
 }
 
 // Connected groups of marked cells, bridging small gaps left by dark letters.
@@ -54,10 +81,11 @@ export function components({ cols, rows, mask }: Grid): number[][] {
 }
 
 export function paint(grid: Grid, px: number, py: number, radius: number, value: 0 | 1) {
-  const r = Math.ceil(radius / CELL);
+  // r stays fractional so small changes to the brush size take effect.
+  const r = radius / CELL, reach = Math.floor(r);
   const cx = Math.floor(px / CELL), cy = Math.floor(py / CELL);
-  for (let y = cy - r; y <= cy + r; y++) {
-    for (let x = cx - r; x <= cx + r; x++) {
+  for (let y = cy - reach; y <= cy + reach; y++) {
+    for (let x = cx - reach; x <= cx + reach; x++) {
       if (x < 0 || y < 0 || x >= grid.cols || y >= grid.rows) continue;
       if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) grid.mask[y * grid.cols + x] = value;
     }

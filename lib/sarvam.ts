@@ -23,8 +23,10 @@ export function textOf(results: unknown): string {
     if (!node || typeof node !== "object") return;
     const o = node as Record<string, unknown>;
     const p = Number(o.page_number ?? o.page_num ?? page) || page;
+    // For a picture, the text is Parse's own description of it, not words on the page.
+    if (o.layout_tag === "image") return;
     if (typeof o.text === "string") {
-      if (o.text.trim()) blocks.push({ page: p, order: Number(o.reading_order ?? blocks.length), text: o.text.trim() });
+      if (o.text.trim() && o.text.trim() !== "<no_text>") blocks.push({ page: p, order: Number(o.reading_order ?? blocks.length), text: o.text.trim() });
       return;
     }
     Object.values(o).forEach((child) => walk(child, p));
