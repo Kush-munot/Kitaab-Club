@@ -1,11 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { ai } from "@/lib/books";
 import { drawCard } from "@/lib/share-image";
-import Action from "./action";
+import Action, { Icon } from "./action";
 
-export default function ShareButton({ text, source, icon }: { text: string; source: string; icon?: boolean }) {
+type Props = {
+  text: string; source: string; icon?: boolean;
+  // A custom trigger, and a custom picture in place of the quote card.
+  children?: ReactNode; className?: string; label?: string; draw?: () => Promise<Blob>;
+};
+
+export default function ShareButton({ text, source, icon, children, className, label, draw }: Props) {
   const [card, setCard] = useState<{ url: string; file: File } | null>(null);
   const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
@@ -14,7 +20,7 @@ export default function ShareButton({ text, source, icon }: { text: string; sour
   const dialog = useRef<HTMLDialogElement>(null);
 
   async function open() {
-    const file = new File([await drawCard(text, source)], "kitaab-club.png", { type: "image/png" });
+    const file = new File([await (draw ? draw() : drawCard(text, source))], "kitaab-club.png", { type: "image/png" });
     setCard({ url: URL.createObjectURL(file), file });
     dialog.current!.showModal();
   }
@@ -49,22 +55,25 @@ export default function ShareButton({ text, source, icon }: { text: string; sour
 
   return (
     <>
-      {icon ? <Action icon="share" label="Share" onClick={open} /> : <button className="chip" onClick={open}>Share</button>}
+      {children ? <button type="button" className={className} aria-label={label} onClick={open}>{children}</button>
+        : icon ? <Action icon="share" label="Share" onClick={open} /> : <button className="chip" onClick={open}>Share</button>}
       <dialog ref={dialog} className="share" onClose={close}>
         {card && (
           <div className="stack">
+            <button type="button" className="close" aria-label="Close" onClick={() => dialog.current!.close()}><Icon name="close" /></button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={card.url} alt="Share card preview" />
             <label className="field">Caption (optional)
               <textarea ref={box} rows={2} value={caption} onChange={(e) => { setCaption(e.target.value); setCopied(false); }} />
             </label>
-            <button className="chip" disabled={busy} onClick={suggest}>{busy ? "Thinking…" : "Suggest a caption"}</button>
-            {caption && <button className="chip" onClick={copy}>{copied ? "Copied ✓" : "Copy caption"}</button>}
-            {navigator.canShare?.({ files: [card.file] }) && (
-              <button className="btn" onClick={() => navigator.share({ files: [card.file], text: caption }).catch(() => {})}>Share</button>
-            )}
-            <a className="btn ghost" href={card.url} download="kitaab-club.png">Download image</a>
-            <button className="chip" onClick={() => dialog.current!.close()}>Close</button>
+            <div className="actions spread">
+              <Action icon="suggest" label={busy ? "Thinking…" : "Suggest"} disabled={busy} onClick={suggest} />
+              <Action icon={copied ? "copied" : "copy"} label={copied ? "Copied" : "Copy"} disabled={!caption} onClick={copy} />
+              <a className="action" href={card.url} download="kitaab-club.png"><Icon name="download" />Download</a>
+              {navigator.canShare?.({ files: [card.file] }) && (
+                <Action icon="share" label="Share" className="primary" onClick={() => navigator.share({ files: [card.file], text: caption }).catch(() => {})} />
+              )}
+            </div>
           </div>
         )}
       </dialog>

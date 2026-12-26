@@ -11,19 +11,20 @@ Read this index before changing how the app works. Each record says what was dec
 | [0005](0005-ai-never-rewrites-saved-text.md) | AI picks and labels, never rewrites quotes | search, Ask, share, recaps |
 | [0006](0006-limiting-sarvam-spend.md) | Daily scan limit (AI text calls are not capped) | API routes, quotas |
 | [0007](0007-reading-streak.md) | Streak rules | streak, `reading_days` |
-| [0008](0008-journey-and-recaps.md) | Timeline, badges and recaps | journey, book status, `recaps` |
+| [0008](0008-journey-and-recaps.md) | Timeline, points, wraps and recaps | journey, gamification, book status, `recaps` |
 
 ## Where things are
 
 | Path | What it is |
 |---|---|
 | `app/capture/` | Photo, highlight, read, save (with cover scan) |
-| `app/journey/` | Timeline, badges, book story, recaps |
+| `app/journey/` | Tabs: `progress.tsx`, `books.tsx`, `timeline.tsx`; wraps (`wrapped/`), book story, recaps |
+| `lib/journey.ts` | Points, levels, badges and wrap figures |
 | `app/library/import/` | Reading up to 10 old photos |
 | `app/library/`, `app/ask/`, `app/home/` | Signed-in screens |
 | `app/line-card.tsx` | A saved line: share, translate, listen. Up to 3 tags: right of the book and page on desktop (800 px and up), on their own line on phones |
 | `app/share-button.tsx`, `lib/share-image.ts` | Share card |
-| `app/action.tsx` | Icon-with-label buttons on line cards. Keep the labels: phones have no tooltips |
+| `app/action.tsx` | Icon-with-label buttons on line cards and the share dialog. Keep the labels: phones have no tooltips |
 | `app/mic.tsx`, `app/api/transcribe/` | Voice input |
 | `app/api/parse/` | Sarvam Parse (OCR) |
 | `app/api/ai/` | Tags, Ask, captions, translation, speech, cover details, recaps |

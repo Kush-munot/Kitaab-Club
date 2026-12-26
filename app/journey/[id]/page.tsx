@@ -49,12 +49,12 @@ export default function BookStory() {
     if (!confirm(`Delete "${book!.title}" and its ${lines.length} saved lines? This cannot be undone.`)) return;
     const { error } = await createClient().from("books").delete().eq("id", id);
     if (error) setMessage("Could not delete. Try again.");
-    else router.replace("/journey");
+    else router.replace("/journey#books");
   }
 
   return (
     <main className="page narrow">
-      <Link href="/journey" className="back">‹ Journey</Link>
+      <Link href="/journey#books" className="back">‹ Journey</Link>
       {!book && <p className="hint">{message}</p>}
       {book && (
         <>

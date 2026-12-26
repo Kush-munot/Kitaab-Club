@@ -1,4 +1,4 @@
-# 0008. Journey, badges and recaps
+# 0008. Journey, points, wraps and recaps
 
 **Status:** Accepted
 
@@ -6,8 +6,15 @@
 The timeline should build itself from normal use.
 
 ## Decision
-- The timeline is computed in the browser from `books`, `lines` and `reading_days`. Nothing extra is logged.
-- Badges (First Line, 7-Day Streak, Finisher) are computed, not stored.
+- Journey has three tabs, kept in the address hash: Progress (level, streak, wraps, badges), Books (reading, paused, finished, add a book) and Timeline.
+- A book is finished only when the reader says so: **Mark finished** on the Books tab, or the status on the book page. The sheet shows the badge and points it will add, worked out before saving.
+- The timeline is computed in the browser from `books`, `lines` and `reading_days`: lines by day, books started and finished, badges on the day earned, month summaries. Nothing extra is logged.
+- Points, levels, the weekly goal, badges and wraps are computed in `lib/journey.ts` from saved rows. Nothing is stored and no model is called for them.
+- Points: 10 a line, 5 a day read, 50 a finished book, 50 a week with 5 or more days read. Five levels and eight badges; the reader type comes from the most used tag.
+- Wraps (`app/journey/wrapped/[period]`): weekly is one screen; monthly and yearly are stories. They always cover the current period. The week (Monday to Sunday, India time) is always open, the month from the 25th, the year from 18 December. Outside those dates the month and year are locked, and past ones cannot be reopened.
+- Wraps are moved by tapping (left third back, the rest on) or swiping. Share is an icon beside close. Hidden buttons serve keyboards and screen readers.
+- An earned badge can be shared as a picture (`drawBadge` in `lib/share-image.ts`).
+- The "line of the month/year" is the newest line unless the reader picks another. The pick is not saved.
 - A recap is written by AI from the reader's saved lines, notes and takeaway only, needs at least 3 lines, and can be edited or deleted. One is kept per book (`book_id`), year or month (`period`).
 - Counts and dates come from the database, never from the model.
 - Deleting a book deletes its lines (database cascade), after a confirmation.
@@ -15,4 +22,5 @@ The timeline should build itself from normal use.
 ## Consequences
 - There is no column for the date a book was paused, so paused books are listed without a date. Adding it needs a migration.
 - A recap uses at most the newest 60 lines.
-- The journey loads at most 1000 lines and 1000 reading days.
+- The journey loads at most 1000 lines and 1000 reading days, so points and wraps undercount beyond that.
+- Points and badges change if lines or books are deleted, and changing a rule changes past totals.

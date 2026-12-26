@@ -1,6 +1,6 @@
 # 0006. Limiting Sarvam spend
 
-**Status:** Accepted for photo reads. Open for text calls.
+**Status:** Accepted for photo reads. Limits for text and voice calls are deferred.
 
 ## Context
 Signup credit is small and accounts are free to create.
@@ -11,4 +11,5 @@ Signup credit is small and accounts are free to create.
 ## Consequences
 - Change the numbers with a new migration that replaces `claim_scan()`. Do not edit applied migrations.
 - The `scans` table has no policies on purpose; only the function writes to it.
-- **Gap:** `/api/ai` (tags, Ask, captions, translation, speech, recaps) and `/api/transcribe` have no daily cap. Add one before the app is shared widely.
+- **Deferred (owner, 26 Dec 2026):** `/api/ai` (tags, Ask, captions, translation, speech, recaps) and `/api/transcribe` have no daily cap. Limits and similar checks come last, once the whole product is ready. Do not add them before the owner asks.
+- The app is a hackathon project for now. If it gains good users, the plan is to make it paid and get its own domain.
