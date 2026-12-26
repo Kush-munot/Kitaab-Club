@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "./action";
 
 // Records a short clip and returns what was said. Browsers allow this only on https or localhost.
-export default function Mic({ onText }: { onText: (text: string) => void }) {
+// `round` is an icon button that records on a full screen, for the Ask bar.
+export default function Mic({ onText, round }: { onText: (text: string) => void; round?: boolean }) {
   const recorder = useRef<MediaRecorder | null>(null);
   const [supported, setSupported] = useState(false);
   const [state, setState] = useState<"idle" | "recording" | "busy">("idle");
@@ -44,10 +46,25 @@ export default function Mic({ onText }: { onText: (text: string) => void }) {
   }
 
   if (!supported) return null;
+  const toggle = () => (state === "recording" ? recorder.current!.stop() : start());
+  if (round) return (
+    <>
+      <button type="button" className="round" aria-label="Speak your question" onClick={toggle}><Icon name="mic" /></button>
+      {state !== "idle" && (
+        <div className="recording" role="dialog" aria-label="Recording">
+          <p role="status">{state === "recording" ? "Listening · Hindi or English" : "Working out what you said…"}</p>
+          <div className="waves" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ animationDelay: `${i * 0.09}s` }} />)}</div>
+          <button type="button" className="stop" autoFocus disabled={state === "busy"} aria-label="Stop and ask" onClick={toggle}><Icon name="mic" /></button>
+          <p>Tap to stop. Up to 30 seconds.</p>
+        </div>
+      )}
+      {error && <p className="note mic-error" role="alert">{error}</p>}
+    </>
+  );
   return (
     <>
       <button type="button" className="chip" aria-pressed={state === "recording"} disabled={state === "busy"}
-        onClick={() => (state === "recording" ? recorder.current!.stop() : start())}>
+        onClick={toggle}>
         {state === "recording" ? "Stop" : state === "busy" ? "Listening…" : "🎤 Speak"}
       </button>
       {error && <p className="note" role="alert">{error}</p>}

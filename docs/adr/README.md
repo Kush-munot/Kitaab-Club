@@ -25,7 +25,8 @@ Read this index before changing how the app works. Each record says what was dec
 | `app/line-card.tsx` | A saved line: share, translate, listen. Up to 3 tags: right of the book and page on desktop (800 px and up), on their own line on phones |
 | `app/share-button.tsx`, `lib/share-image.ts` | Share card |
 | `app/action.tsx` | Icon-with-label buttons on line cards and the share dialog. Keep the labels: phones have no tooltips |
-| `app/mic.tsx`, `app/api/transcribe/` | Voice input |
+| `app/mic.tsx`, `app/api/transcribe/` | Voice input. `round` records on a full screen (Ask) |
+| `app/ask/` | Chat over saved lines: theme buttons, surprise, typed or spoken questions |
 | `app/api/parse/` | Sarvam Parse (OCR) |
 | `app/api/ai/` | Tags, Ask, captions, translation, speech, cover details, recaps |
 | `lib/read-image.ts` | Open a photo, blur check, crop, call Parse |
