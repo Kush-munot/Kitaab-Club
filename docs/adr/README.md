@@ -33,6 +33,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `lib/page.ts`, `app/capture/scanner.tsx` | Finding and flattening the page |
 | `lib/highlight.ts` | Highlight detection and crop rectangles |
 | `lib/books.ts` | Shared types, tag list, streak |
+| `lib/language.ts` | The 23 languages, detection by script, which have a voice |
 | `supabase/migrations/` | Database schema |
 
 Product plan: [../FEATURES.md](../FEATURES.md). It is the original plan; some details differ from what was built. Setup: [../SETUP.md](../SETUP.md).

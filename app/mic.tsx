@@ -52,7 +52,7 @@ export default function Mic({ onText, round }: { onText: (text: string) => void;
       <button type="button" className="round" aria-label="Speak your question" onClick={toggle}><Icon name="mic" /></button>
       {state !== "idle" && (
         <div className="recording" role="dialog" aria-label="Recording">
-          <p role="status">{state === "recording" ? "Listening · Hindi or English" : "Working out what you said…"}</p>
+          <p role="status">{state === "recording" ? "Listening · speak your language" : "Working out what you said…"}</p>
           <div className="waves" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} style={{ animationDelay: `${i * 0.09}s` }} />)}</div>
           <button type="button" className="stop" autoFocus disabled={state === "busy"} aria-label="Stop and ask" onClick={toggle}><Icon name="mic" /></button>
           <p>Tap to stop. Up to 30 seconds.</p>

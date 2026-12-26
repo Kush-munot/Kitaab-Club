@@ -69,10 +69,9 @@ export function cropHighlights(source: HTMLCanvasElement, grid: Grid) {
   return toJpeg(out);
 }
 
-export async function readImage(image: Blob, language: string): Promise<string> {
+export async function readImage(image: Blob): Promise<string> {
   const form = new FormData();
   form.set("file", image, "page.jpg");
-  form.set("language", language);
   const submitted = await (await fetch("/api/parse", { method: "POST", body: form })).json();
   if (submitted.error) throw new Error(submitted.error);
   for (let tries = 0; tries < 45; tries++) {

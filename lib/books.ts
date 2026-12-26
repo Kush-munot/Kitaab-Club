@@ -3,7 +3,7 @@ export const TAGS = [
   "friendship", "family", "change", "patience", "creativity", "nature", "humour",
 ];
 
-export const LANGUAGES: Record<string, string> = { "en-IN": "English", "hi-IN": "Hindi", "sa-IN": "Sanskrit" };
+export { LANGUAGES, SPEAKABLE, detectLanguage } from "./language";
 
 export type Book = { id: string; title: string; language: string };
 export type Line = {
@@ -12,11 +12,6 @@ export type Line = {
 };
 
 export const LINE_COLUMNS = "id, book_id, body, page, note, tags, created_at, books(title, author, language)";
-
-export const TRANSLATE_TO: Record<string, string> = {
-  "en-IN": "English", "hi-IN": "Hindi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "kn-IN": "Kannada", "ml-IN": "Malayalam",
-  "mr-IN": "Marathi", "od-IN": "Odia", "pa-IN": "Punjabi", "ta-IN": "Tamil", "te-IN": "Telugu",
-};
 
 // Where a line comes from. Sanskrit books are cited by chapter and verse, not page.
 export function cite(line: Pick<Line, "page" | "books">) {

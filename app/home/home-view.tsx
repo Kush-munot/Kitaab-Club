@@ -63,7 +63,7 @@ export default function HomeView({ email, books, line }: Props) {
           <figure className="card quote">
             {line ? (
               <>
-                <p>{line.body}</p>
+                <p dir="auto">{line.body}</p>
                 <figcaption>{cite(line)}</figcaption>
               </>
             ) : (

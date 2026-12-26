@@ -6,14 +6,16 @@ Built for the Sarvam Year-End Hackathon, Read More track.
 
 You underline something in a book, photograph it, and never find it again. Kitaab Club turns the highlighted part of that photo into text you can keep.
 
+**A multimodal reading companion for Indian languages:** photograph a page, ask by voice, hear a line read aloud and translate it, in English and 22 Indian languages.
+
 ## What works today
 
 - Landing page, email and password sign-in, and password reset
 - Photograph a page: marker highlights are detected, and you can add or erase them with a finger
-- Only the highlighted parts are sent to Sarvam Parse, in English, Hindi or Sanskrit
+- Only the highlighted parts are sent to Sarvam Parse. It reads English and 22 Indian languages, and the language is detected for you
 - Edit the text that comes back, or join a passage across two pages
-- Scan a cover to add a book, or import up to 10 highlighted photos
-- Translate a line, listen to it, or ask your library by voice
+- Import up to 10 highlighted photos at once
+- Translate a line between 23 languages, listen to it in 11, or ask your library by voice
 - Reading journey with book stories, badges and recaps
 - Save lines by book, with theme tags from Sarvam-105B
 - Search your library, and ask it a question in your own words
@@ -29,7 +31,7 @@ The full plan is in [docs/FEATURES.md](docs/FEATURES.md).
 
 - Next.js 16 and React 19
 - Supabase for sign-in and Postgres, with Row Level Security
-- Sarvam for reading text from images
+- Sarvam: Parse (reading pages), Saaras (speech to text), Bulbul (text to speech), Sarvam-Translate and Sarvam-105B
 
 ## Run it
 

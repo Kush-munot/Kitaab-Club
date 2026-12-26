@@ -20,7 +20,6 @@ export default function Capture() {
   const [hasPhoto, setHasPhoto] = useState(false);
   const [mode, setMode] = useState<"add" | "erase">("add");
   const [passages, setPassages] = useState(0);
-  const [language, setLanguage] = useState("en-IN");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [text, setText] = useState<string | null>(null);
@@ -135,7 +134,7 @@ export default function Capture() {
     setBusy(true); setText(null); setNote("Reading your lines…");
     const started = Date.now();
     try {
-      const result = await readImage(await cropHighlights(photo.current!, grid.current!), language);
+      const result = await readImage(await cropHighlights(photo.current!, grid.current!));
       setText(firstPage && result ? join(firstPage, result) : result);
       setReads((n) => n + 1);
       setSeconds(Math.round((Date.now() - started) / 1000));
@@ -189,23 +188,16 @@ export default function Capture() {
               <button className="chip" disabled={busy} onClick={recrop}>Crop</button>
             </div>
             <p className="hint">To scroll, swipe outside the photo.</p>
-            <label className="field">Language
-              <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-                <option value="en-IN">English</option>
-                <option value="hi-IN">Hindi</option>
-                <option value="sa-IN">Sanskrit</option>
-              </select>
-            </label>
             <button className="btn" disabled={busy || !passages} onClick={read}>{busy ? "Reading…" : "Read my lines"}</button>
-            <p className="hint">Only the highlighted parts are sent to Sarvam. Your photo is not stored.</p>
+            <p className="hint">Works in English and 22 Indian languages. Only the highlighted parts are sent to Sarvam. Your photo is not stored.</p>
             {text !== null && (
               <label className="field">Your line (edit if needed)
-                <textarea value={text} rows={8} onChange={(e) => setText(e.target.value)} />
+                <textarea dir="auto" value={text} rows={8} onChange={(e) => setText(e.target.value)} />
                 <span className="hint">Read in {seconds} seconds.{firstPage && " Check where the two pages join."}</span>
               </label>
             )}
             {!!text && !firstPage && <button className="chip" onClick={nextPage}>Add next page</button>}
-            {text !== null && <SaveForm key={reads} text={text} language={language} />}
+            {text !== null && <SaveForm key={reads} text={text} />}
           </div>
         )}
         {!hasPhoto && note && <p className="note" role="status">{note}</p>}

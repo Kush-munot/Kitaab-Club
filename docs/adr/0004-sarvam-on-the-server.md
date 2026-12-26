@@ -18,3 +18,10 @@
 - OCR languages are `en-IN`, `hi-IN` and `sa-IN`. Adding one means updating both `app/api/parse/route.ts` and `lib/books.ts`, plus the capture dropdown.
 - The Parse result shape is only partly documented, so `textOf()` collects every text block.
 - `scripts/sarvam-chat.mjs` is a standalone check that the key works.
+
+## Languages (26 Dec 2026)
+
+- English and the 22 scheduled Indian languages, listed in `lib/language.ts`. The app is presented as multimodal (see, speak, listen, translate) for Indian languages.
+- Parse is sent no `language`: it read Hindi, Tamil, Bengali, Telugu, Urdu and English test images correctly without one. Its docs do name the parameter, so send it again if reads start failing for a script.
+- A line's language is detected from its script (`detectLanguage`), keeping the book's language when the script matches. Languages that share a script are a guess the reader can change on the book.
+- Listen shows only for the 11 languages Bulbul has a voice for.

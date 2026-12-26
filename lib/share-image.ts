@@ -32,10 +32,14 @@ export async function drawCard(body: string, source: string): Promise<Blob> {
     rows = wrap(ctx, body, W - PAD * 2);
     if (rows.length * size * 1.55 <= 1300) break;
   }
+  const rtl = /\p{Script=Arabic}/u.test(body);
   const height = rows.length * size * 1.55;
   let y = (H - height) / 2 - 60;
   ctx.fillStyle = "#fff";
-  rows.forEach((row) => { ctx.fillText(row, PAD, y); y += size * 1.55; });
+  ctx.save();
+  if (rtl) { ctx.direction = "rtl"; ctx.textAlign = "right"; }
+  rows.forEach((row) => { ctx.fillText(row, rtl ? W - PAD : PAD, y); y += size * 1.55; });
+  ctx.restore();
 
   ctx.fillStyle = "#FFE66D";
   ctx.fillRect(PAD, y + 40, 120, 10);

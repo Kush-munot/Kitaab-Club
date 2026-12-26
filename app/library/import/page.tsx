@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ChangeEvent, useState } from "react";
-import { LANGUAGES } from "@/lib/books";
 import { passageRects } from "@/lib/highlight";
 import { cropHighlights, openPhoto, readImage } from "@/lib/read-image";
 import SaveForm from "../../capture/save-form";
@@ -12,7 +11,6 @@ type Result = { name: string; preview: string; text: string };
 
 // Camera roll rescue: read up to 10 already-highlighted photos, then review them one by one.
 export default function Import() {
-  const [language, setLanguage] = useState("en-IN");
   const [results, setResults] = useState<Result[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [current, setCurrent] = useState(0);
@@ -35,7 +33,7 @@ export default function Import() {
           skip(file, "no highlight found. Mark the lines with your phone's editor and upload it again");
           continue;
         }
-        const text = await readImage(await cropHighlights(source, grid), language);
+        const text = await readImage(await cropHighlights(source, grid));
         if (!text) { skip(file, "no text came back"); continue; }
         const preview = source.toDataURL("image/jpeg", 0.6);
         setResults((r) => [...r, { name: file.name, preview, text }]);
@@ -55,11 +53,6 @@ export default function Import() {
       <h1>Import old photos</h1>
       <div className="stack">
         <p>Choose up to {MAX_PHOTOS} page photos with highlighted lines. Each one uses a daily scan.</p>
-        <label className="field">Language
-          <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-            {Object.entries(LANGUAGES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-          </select>
-        </label>
         <label className="btn">
           Choose photos
           <input type="file" accept="image/*" multiple hidden disabled={!!progress} onChange={pick} />
@@ -74,9 +67,9 @@ export default function Import() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="photo" src={item.preview} alt={item.name} />
           <label className="field">Your line (edit if needed)
-            <textarea rows={6} value={item.text} onChange={(e) => edit(e.target.value)} />
+            <textarea dir="auto" rows={6} value={item.text} onChange={(e) => edit(e.target.value)} />
           </label>
-          <SaveForm key={current} text={item.text} language={language} />
+          <SaveForm key={current} text={item.text} />
           {current < results.length - 1 && <button className="chip" onClick={() => setCurrent(current + 1)}>Next line</button>}
         </section>
       )}

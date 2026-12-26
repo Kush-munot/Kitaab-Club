@@ -134,7 +134,7 @@ function build(data: Data, period: Period, s: ReturnType<typeof wrap>, picked: s
     slides.push({
       tone: "yellow", kicker: `Your line of the ${period.kind}`,
       body: <div className="card stack">
-        <p className="quote">{line.body}</p>
+        <p className="quote" dir="auto">{line.body}</p>
         <p className="hint">{from}</p>
         {s.lines.length > 1 && (
           <label className="field">Choose your favourite

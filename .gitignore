@@ -49,3 +49,6 @@ next-env.d.ts
 
 # book page photos used for local testing
 test-book-images/
+
+# Local Netlify folder
+.netlify

@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Book, today } from "@/lib/books";
+import { Book, LANGUAGES, detectLanguage, today } from "@/lib/books";
 import { createClient } from "@/lib/supabase/client";
 
-export default function SaveForm({ text, language }: { text: string; language: string }) {
+export default function SaveForm({ text }: { text: string }) {
+  // Detected from the words, until the reader picks another.
+  const [chosen, setChosen] = useState("");
+  const language = chosen || detectLanguage(text);
   const [books, setBooks] = useState<Book[]>([]);
   const [bookId, setBookId] = useState("");
   const [title, setTitle] = useState("");
@@ -68,6 +71,11 @@ export default function SaveForm({ text, language }: { text: string; language: s
           </label>
           <label className="field">Author (optional)
             <input value={author} maxLength={200} onChange={(e) => setAuthor(e.target.value)} />
+          </label>
+          <label className="field">Language (detected, change if wrong)
+            <select value={language} onChange={(e) => setChosen(e.target.value)}>
+              {Object.entries(LANGUAGES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            </select>
           </label>
         </>
       )}
