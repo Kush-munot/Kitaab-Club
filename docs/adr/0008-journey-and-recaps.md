@@ -15,7 +15,7 @@ The timeline should build itself from normal use.
 - Wraps are moved by tapping (left third back, the rest on) or swiping. Share is an icon beside close. Hidden buttons serve keyboards and screen readers.
 - An earned badge can be shared as a picture (`drawBadge` in `lib/share-image.ts`).
 - The "line of the month/year" is the newest line unless the reader picks another. The pick is not saved.
-- A recap is written by AI from the reader's saved lines, notes and takeaway only, needs at least 3 lines, and can be edited or deleted. One is kept per book (`book_id`), year or month (`period`).
+- A recap is written by AI from the reader's saved lines, notes and takeaway only, needs at least 3 lines, and can be edited or deleted. On the timeline, **Summarise** shows the saved recap or writes one at once, with no second button. One is kept per book (`book_id`), year or month (`period`).
 - Counts and dates come from the database, never from the model.
 - Deleting a book deletes its lines (database cascade), after a confirmation.
 

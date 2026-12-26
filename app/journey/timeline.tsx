@@ -102,5 +102,5 @@ export default function Timeline({ data }: { data: Data }) {
 // Counts come from the database; only the summary text comes from the model.
 function Summary({ data, period, title }: { data: Data; period: string; title: string }) {
   const lines = data.lines.filter((l) => dayOf(l.created_at).startsWith(period)).length;
-  return <Recap key={period} title={title} lineCount={lines} period={period} />;
+  return <Recap key={period} title={title} lineCount={lines} period={period} auto />;
 }
