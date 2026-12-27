@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { LANGUAGES, Line, SPEAKABLE, ai, cite, detectLanguage } from "@/lib/books";
 import { createClient } from "@/lib/supabase/client";
-import Action from "./action";
+import Action, { Icon } from "./action";
 import ShareButton from "./share-button";
 
 type Props = { line: Line; onDelete?: () => void; onEdit?: (line: Line) => void };
@@ -16,6 +16,21 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
   const [translated, setTranslated] = useState<{ to: string; text: string } | null>(null);
   const [audio, setAudio] = useState("");
   const [error, setError] = useState("");
+  const [menu, setMenu] = useState<"" | "down" | "up">("");
+  const corner = useRef<HTMLDivElement>(null);
+
+  // The menu closes on a tap anywhere else, or on Escape.
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: Event) => { if (!corner.current?.contains(e.target as Node)) setMenu(""); };
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(""); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menu]);
   // From the words themselves, so a Tamil line in an English book is still read as Tamil.
   const language = detectLanguage(line.body, line.books?.language);
 
@@ -80,6 +95,27 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
 
   return (
     <li className="card line">
+      <div className="corner" ref={corner}>
+        <button
+          type="button" className="dots" aria-label="Line options" aria-expanded={!!menu}
+          onClick={(e) => {
+            // Opens upwards when the bottom bar would cover it.
+            const { top, bottom } = e.currentTarget.getBoundingClientRect();
+            setMenu(menu ? "" : window.innerHeight - bottom < 370 && top > 300 ? "up" : "down");
+          }}
+        >
+          <Icon name="more" />
+        </button>
+        {/* Hidden rather than removed, so the share dialog inside it survives the menu closing. */}
+        <div className={`menu ${menu || "closed"}`} onClick={() => setMenu("")}>
+          <ShareButton text={shareText} source={cite(line)} icon />
+          <Action icon="translate" label="Translate" disabled={!!busy} onClick={() => setChoosing(!choosing)} />
+          {/* Shown only where there is a voice for the language. */}
+          {SPEAKABLE.has(language) && <Action icon="listen" label="Listen" disabled={!!busy || !!audio} onClick={listen} />}
+          <Action icon="edit" label="Edit" disabled={!!busy} onClick={() => { setChoosing(false); setError(""); setDraft({ body: line.body, page: line.page ?? "", note: line.note ?? "" }); }} />
+          {onDelete && <Action icon="delete" label="Delete" className="danger" onClick={onDelete} />}
+        </div>
+      </div>
       <blockquote dir="auto">{line.body}</blockquote>
       <div className="meta">
         <p className="hint">{cite(line)}</p>
@@ -89,16 +125,9 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
       {translated && (
         <p className="translation" dir="auto">{translated.text}<span className="hint"> · Machine translation, {LANGUAGES[translated.to]}</span></p>
       )}
+      {(busy === "translate" || busy === "listen") && <p className="hint" role="status">{busy === "translate" ? "Translating…" : "Loading audio…"}</p>}
       {audio && <audio src={audio} controls autoPlay />}
       {error && <p className="note" role="alert">{error}</p>}
-      <div className="actions fit">
-        <ShareButton text={shareText} source={cite(line)} icon />
-        <Action icon="translate" label={busy === "translate" ? "Working…" : "Translate"} disabled={!!busy} aria-expanded={choosing} onClick={() => setChoosing(!choosing)} />
-        {/* Shown only where there is a voice for the language. */}
-        {SPEAKABLE.has(language) && <Action icon="listen" label={busy === "listen" ? "Loading…" : "Listen"} disabled={!!busy || !!audio} onClick={listen} />}
-        <Action icon="edit" label="Edit" disabled={!!busy} onClick={() => { setChoosing(false); setError(""); setDraft({ body: line.body, page: line.page ?? "", note: line.note ?? "" }); }} />
-        {onDelete && <Action icon="delete" label="Delete" className="danger" onClick={onDelete} />}
-      </div>
       {choosing && (
         <div className="languages" role="group" aria-label="Translate to" onKeyDown={(e) => e.key === "Escape" && setChoosing(false)}>
           {Object.entries(LANGUAGES).filter(([code]) => code !== language).map(([code, name]) => (

@@ -59,6 +59,18 @@ nav span { opacity: .55; }
 .lines { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 12px; }
 .line blockquote { margin: 0 0 8px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
 .line .hint { margin-bottom: 6px; }
+/* The words come first: a card's actions sit behind three dots. */
+.line { position: relative; }
+.line > blockquote { padding-right: 32px; }
+.corner { position: absolute; top: 8px; right: 6px; }
+.dots { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--mute); cursor: pointer; }
+.dots svg { stroke-width: 3; }
+.dots:hover, .dots[aria-expanded="true"] { background: var(--bg); color: var(--ink); }
+.menu { position: absolute; right: 0; top: 44px; z-index: 3; display: flex; flex-direction: column; width: 180px; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 12px 30px rgba(0,0,0,.14); }
+.menu.up { top: auto; bottom: 44px; }
+.menu.closed { visibility: hidden; }
+.menu .share[open] { visibility: visible; }
+.menu > .action, .menu > .action.danger { flex-direction: row; justify-content: flex-start; gap: 12px; height: 44px; margin: 0; padding: 0 12px; font-size: 14px; }
 .share { width: min(380px, 92vw); border: 0; border-radius: 16px; padding: 16px; background: var(--bg); color: var(--ink); }
 .share::backdrop { background: rgba(0,0,0,.5); }
 .share img { align-self: center; max-width: 100%; max-height: 45vh; border-radius: 8px; }
@@ -68,8 +80,6 @@ nav span { opacity: .55; }
 .action:hover, .action[aria-expanded="true"] { background: var(--yellow); }
 .action:disabled { opacity: .5; cursor: default; }
 .action.danger { margin-left: auto; color: var(--red); }
-/* A line card has five: on phones they share the width, wrapping only if a label cannot fit. */
-@media (max-width: 799px) { .actions.fit { flex-wrap: wrap; gap: 2px; } .actions.fit > .action { flex: 1; min-width: min-content; padding: 0 2px; } .actions.fit > .danger { margin-left: 0; } }
 .actions.spread > * { flex: 1; min-width: 0; }
 a.action { text-decoration: none; }
 .action.primary, .action.primary:hover { background: var(--red); color: #fff; }

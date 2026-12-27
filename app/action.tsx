@@ -19,6 +19,7 @@ export const icons = {
   share: "M12 15V4M8 8l4-4 4 4M5 12v7h14v-7",
   translate: "M4 5h8M8 3v2M10.5 5c-1 4-3.5 7-6.5 8.5M6 9c1.5 2.2 3.2 3.6 5.5 4.5M12.5 21l4-10 4 10M14 17.5h5",
   listen: "M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12",
+  more: "M12 5h.01M12 12h.01M12 19h.01",
   edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
   delete: "M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5",
 };
@@ -33,7 +34,7 @@ export function Icon({ name }: { name: keyof typeof icons }) {
   );
 }
 
-// An icon with its name under it, used on line cards and the share dialog.
+// An icon with its name, used in line card menus and the share dialog.
 export default function Action({ icon, label, className = "", ...rest }: Props) {
   return (
     <button type="button" className={`action ${className}`} {...rest}>
