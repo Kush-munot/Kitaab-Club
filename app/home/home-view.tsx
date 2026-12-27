@@ -2,6 +2,7 @@ import Link from "next/link";
 import "./home.css";
 import { Line, cite } from "@/lib/books";
 import ReadToday from "./read-today";
+import DeleteAccount from "./delete-account";
 
 const colors = ["#2E4858", "#3D2A5A", "#8C3B1F"];
 
@@ -17,10 +18,13 @@ export default function HomeView({ email, books, line }: Props) {
         </div>
         <details className="account">
           <summary aria-label="Account">{email.charAt(0).toUpperCase()}</summary>
-          <form action="/auth/signout" method="post">
-            <p className="muted">{email}</p>
-            <button className="btn ghost">Sign out</button>
-          </form>
+          <div className="panel">
+            <form action="/auth/signout" method="post">
+              <p className="muted">{email}</p>
+              <button className="btn ghost">Sign out</button>
+            </form>
+            <DeleteAccount />
+          </div>
         </details>
       </header>
 
