@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { LANGUAGES, Line, SPEAKABLE, ai, cite, detectLanguage } from "@/lib/books";
+import { createClient } from "@/lib/supabase/client";
 import Action from "./action";
 import ShareButton from "./share-button";
 
-export default function LineCard({ line, onDelete }: { line: Line; onDelete?: () => void }) {
+type Props = { line: Line; onDelete?: () => void; onEdit?: (line: Line) => void };
+
+export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
+  const [line, setLine] = useState(initial);
+  const [draft, setDraft] = useState<{ body: string; page: string; note: string } | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState("");
   const [translated, setTranslated] = useState<{ to: string; text: string } | null>(null);
@@ -31,6 +36,45 @@ export default function LineCard({ line, onDelete }: { line: Line; onDelete?: ()
     setAudio(`data:audio/wav;base64,${reply.audio}`);
   });
 
+  // Fixing a misread word, the page or the note. Tags stay as they were: no model call.
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    run("save", async () => {
+      const changes = { body: draft!.body.trim(), page: draft!.page.trim() || null, note: draft!.note.trim() || null };
+      const { error } = await createClient().from("lines").update(changes).eq("id", line.id).select("id").single();
+      if (error) throw new Error("Could not save. Check your connection and try again.");
+      const next = { ...line, ...changes };
+      // The old translation and audio belong to the old words.
+      if (next.body !== line.body) { setTranslated(null); setAudio(""); }
+      setLine(next); setDraft(null);
+      onEdit?.(next);
+    });
+  };
+
+  if (draft) {
+    const field = (name: keyof typeof draft) => ({ value: draft[name], onChange: (e: { target: { value: string } }) => setDraft({ ...draft, [name]: e.target.value }) });
+    return (
+      <li className="card line">
+        <form className="stack" onSubmit={save}>
+          <label className="field">Line
+            <textarea dir="auto" rows={6} required autoFocus {...field("body")} />
+          </label>
+          <label className="field">Page (optional)
+            <input maxLength={20} {...field("page")} />
+          </label>
+          <label className="field">{language === "sa-IN" ? "Meaning" : "Note"} (optional)
+            <input dir="auto" maxLength={500} {...field("note")} />
+          </label>
+          {error && <p className="note" role="alert">{error}</p>}
+          <div className="row wrap">
+            <button className="btn" disabled={!!busy || !draft.body.trim()}>{busy === "save" ? "Saving…" : "Save changes"}</button>
+            <button type="button" className="btn ghost" disabled={!!busy} onClick={() => { setDraft(null); setError(""); }}>Cancel</button>
+          </div>
+        </form>
+      </li>
+    );
+  }
+
   // A shloka card carries its meaning, kept in the note.
   const shareText = language === "sa-IN" && line.note ? `${line.body}\n\n${line.note}` : line.body;
 
@@ -47,11 +91,12 @@ export default function LineCard({ line, onDelete }: { line: Line; onDelete?: ()
       )}
       {audio && <audio src={audio} controls autoPlay />}
       {error && <p className="note" role="alert">{error}</p>}
-      <div className="actions">
+      <div className="actions fit">
         <ShareButton text={shareText} source={cite(line)} icon />
         <Action icon="translate" label={busy === "translate" ? "Working…" : "Translate"} disabled={!!busy} aria-expanded={choosing} onClick={() => setChoosing(!choosing)} />
         {/* Shown only where there is a voice for the language. */}
         {SPEAKABLE.has(language) && <Action icon="listen" label={busy === "listen" ? "Loading…" : "Listen"} disabled={!!busy || !!audio} onClick={listen} />}
+        <Action icon="edit" label="Edit" disabled={!!busy} onClick={() => { setChoosing(false); setError(""); setDraft({ body: line.body, page: line.page ?? "", note: line.note ?? "" }); }} />
         {onDelete && <Action icon="delete" label="Delete" className="danger" onClick={onDelete} />}
       </div>
       {choosing && (

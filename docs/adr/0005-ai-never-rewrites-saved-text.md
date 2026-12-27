@@ -12,6 +12,8 @@ People save exact lines. A paraphrased or invented quote would break trust.
 - The share image is drawn on a canvas from the saved text. A suggested caption is separate and editable, and can be copied. Copying falls back to `execCommand` because the clipboard API is missing on plain `http`.
 - Ask is a chat: each question is answered on its own, and the thread is not saved. Its theme buttons come from the tags on the reader's own lines (up to 6) and match in the database with no model, so they cannot return an unrelated theme. Only typed or spoken questions go to the model. The last 3 questions are kept in the browser (`localStorage`).
 
+- Only the reader changes saved text: **Edit** on a line card changes the line, page and note. Tags are not chosen again, so editing makes no model call.
+
 ## Consequences
 - Never display model output as the user's saved text.
 - Saved lines are untrusted input to prompts. Keep parsing model replies strictly.

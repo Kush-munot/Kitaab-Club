@@ -22,7 +22,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `lib/journey.ts` | Points, levels, badges and wrap figures |
 | `app/library/import/` | Reading up to 10 old photos |
 | `app/library/`, `app/ask/`, `app/home/` | Signed-in screens |
-| `app/line-card.tsx` | A saved line: share, translate, listen. Up to 3 tags: right of the book and page on desktop (800 px and up), on their own line on phones |
+| `app/line-card.tsx` | A saved line: edit, share, translate, listen. Up to 3 tags: right of the book and page on desktop (800 px and up), on their own line on phones |
 | `app/share-button.tsx`, `lib/share-image.ts` | Share card |
 | `app/action.tsx` | Icon-with-label buttons on line cards and the share dialog. Keep the labels: phones have no tooltips |
 | `app/mic.tsx`, `app/api/transcribe/` | Voice input. `round` records on a full screen (Ask) |

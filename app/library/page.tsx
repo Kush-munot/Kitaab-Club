@@ -72,7 +72,7 @@ export default function Library() {
           <p className="hint">{shown.length} of {lines.length} lines</p>
           <ul className="lines">
             {shown.map((l) => (
-              <LineCard key={l.id} line={l} onDelete={() => remove(l.id)} />
+              <LineCard key={l.id} line={l} onDelete={() => remove(l.id)} onEdit={(next) => setLines((all) => all!.map((x) => (x.id === next.id ? next : x)))} />
             ))}
           </ul>
         </>
