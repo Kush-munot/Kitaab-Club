@@ -4,6 +4,7 @@ import "@fontsource/quicksand/700.css";
 import "@fontsource/noto-sans-devanagari/500.css";
 import "./globals.css";
 import Nav from "./nav";
+import InstallPrompt from "./install-prompt";
 
 export const metadata: Metadata = {
   title: "Kitaab Club",
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Nav />
         {children}
+        <InstallPrompt />
       </body>
     </html>
   );

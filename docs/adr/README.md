@@ -22,6 +22,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `app/home/delete-account.tsx` | Delete account, from the account menu on Home |
 | `app/home/daily-line.tsx`, `lib/push-client.ts`, `public/sw.js` | Turning the daily notification on and showing it |
 | `lib/daily-push.ts`, `netlify/functions/` | Sending it |
+| `app/install-prompt.tsx` | The install popup |
 | `app/journey/` | Tabs: `progress.tsx`, `books.tsx`, `timeline.tsx`; wraps (`wrapped/`, slide shell in `story.tsx`), book story and book wrap (`[id]/wrapped/`), recaps |
 | `lib/journey.ts` | Points, levels, badges and wrap figures |
 | `app/library/export.tsx`, `lib/export.ts` | Download lines (CSV) or a full backup (JSON) |

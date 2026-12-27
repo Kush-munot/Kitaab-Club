@@ -48,6 +48,11 @@ nav span { opacity: .55; }
 .row.wrap > h2 { margin: 0; }
 .chip.file { display: inline-flex; align-items: center; align-self: flex-start; text-decoration: none; font-size: 14px; }
 .translation { line-height: 1.7; }
+.install { position: fixed; left: 12px; right: 12px; bottom: 88px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; max-width: 420px; margin: 0 auto; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+.install img { border-radius: 10px; }
+.install p { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 13px; }
+.install strong { font-size: 15px; }
+@media (min-width: 800px) { .install { left: auto; right: 16px; bottom: 16px; } }
 .daily { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .daily p { margin: 8px 0 0; font-size: 12px; color: var(--mute); }
 .daily .chip[aria-checked="true"] { background: var(--ink); color: #fff; }
