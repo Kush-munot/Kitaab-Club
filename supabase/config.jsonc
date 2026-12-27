@@ -4,10 +4,10 @@
   "project_id": "Kitaab-Club",
   "db": { "major_version": 17 },
   "auth": {
-    // Change these two when the app is deployed.
-    "site_url": "http://localhost:3000",
+    // The live app, plus localhost so reset links also work while developing.
+    "site_url": "https://kitaab-club.netlify.app",
     // Where the password reset email may send people back to.
-    "additional_redirect_urls": ["http://localhost:3000/auth/recover"],
+    "additional_redirect_urls": ["https://kitaab-club.netlify.app/auth/recover", "http://localhost:3000/auth/recover"],
     "minimum_password_length": 8,
     "password_requirements": "lower_upper_letters_digits_symbols",
     "email": {
