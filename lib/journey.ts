@@ -83,6 +83,20 @@ export function wrap(data: Data, { from, to }: Pick<Period, "from" | "to">) {
   };
 }
 
+// One finished book. Days are not logged per book, so these are the days read between its two dates.
+export function bookWrap(data: Data, book: JourneyBook) {
+  const lines = data.lines.filter((l) => l.book_id === book.id);
+  const end = book.finished_on!;
+  // A past book added later can carry a start date after its finish date: no length is claimed then.
+  const length = book.started_on < end ? (Date.parse(end) - Date.parse(book.started_on)) / 86_400_000 + 1 : 0;
+  return {
+    lines, length,
+    days: length ? data.readDays.filter((d) => d >= book.started_on && d <= end).length : 0,
+    tags: counted(lines.flatMap((l) => l.tags)).slice(0, 3),
+    finishedOn: named(end, { day: "numeric", month: "long", year: "numeric" }),
+  };
+}
+
 export function level(points: number) {
   const i = LEVELS.filter(([at]) => points >= at).length - 1;
   const [from, name] = LEVELS[i];

@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { MouseEvent, ReactNode, TouchEvent, useRef, useState } from "react";
+import { useState } from "react";
 import { LANGUAGES, cite, today } from "@/lib/books";
 import { Data, Period, periodOf, wrap } from "@/lib/journey";
 import { Icon } from "../../../action";
-import ShareButton from "../../../share-button";
+import Story, { Slide, Stats, plural } from "../../story";
 import { useJourney } from "../../use-journey";
 
 const TITLES = { week: "Your week", month: "Your month", year: "Your year" };
-type Slide = { tone: string; kicker: string; body: ReactNode; share?: { text: string; source: string } };
 
 export default function Wrapped() {
   const { period: kind } = useParams<{ period: string }>();
@@ -19,62 +18,12 @@ export default function Wrapped() {
   if (!data) return <main className="page narrow"><p className="hint" role="status">{error || "Loading…"}</p></main>;
   const period = periodOf(kind, today());
   if (today() < period.opens) return <main className="page narrow"><p>This wrap is not open yet.</p><Link href="/journey">Back to Journey</Link></main>;
-  return <Story data={data} period={period} />;
+  return <PeriodStory data={data} period={period} />;
 }
 
-function Story({ data, period }: { data: Data; period: Period }) {
-  const [at, setAt] = useState(0);
+function PeriodStory({ data, period }: { data: Data; period: Period }) {
   const [picked, setPicked] = useState("");
-  const touch = useRef(0);
-  const stats = wrap(data, period);
-  const slides = build(data, period, stats, picked, setPicked);
-  const slide = slides[Math.min(at, slides.length - 1)];
-  const go = (n: number) => setAt(Math.min(slides.length - 1, Math.max(0, n)));
-  // Controls and the share dialog keep their own taps and swipes.
-  const onControl = (target: EventTarget) => !!(target as Element).closest("a, button, select, label, dialog");
-  const swipe = (e: TouchEvent) => {
-    const moved = e.changedTouches[0].clientX - touch.current;
-    if (Math.abs(moved) > 60 && !onControl(e.target)) go(at + (moved < 0 ? 1 : -1));
-  };
-  // As in stories: the left third goes back, the rest goes on.
-  const tap = (e: MouseEvent) => {
-    if (!onControl(e.target)) go(at + (e.clientX < window.innerWidth / 3 ? -1 : 1));
-  };
-
-  return (
-    <main className={`story ${slide.tone}`} onClick={tap} onTouchStart={(e) => { touch.current = e.touches[0].clientX; }} onTouchEnd={swipe}>
-      <div className="story-inner">
-        <div className="bars" aria-label={`Slide ${at + 1} of ${slides.length}`}>
-          {slides.map((_, i) => <span key={i} className={i <= at ? "seen" : ""} />)}
-        </div>
-        <div className="between">
-          <p className="kicker">{slide.kicker}</p>
-          <div className="story-tools">
-            {slide.share && (
-              <ShareButton key={at} text={slide.share.text} source={slide.share.source} className="story-icon" label="Share this">
-                <Icon name="share" />
-              </ShareButton>
-            )}
-            <Link href="/journey" className="story-icon" aria-label="Close"><Icon name="close" /></Link>
-          </div>
-        </div>
-        <div className="story-body" aria-live="polite">{slide.body}</div>
-        {/* Hidden until focused, for keyboards and screen readers. */}
-        {slides.length > 1 && (
-          <div className="row">
-            <button className="story-key" onClick={() => go(at - 1)}>Previous slide</button>
-            <button className="story-key" onClick={() => go(at + 1)}>Next slide</button>
-          </div>
-        )}
-      </div>
-    </main>
-  );
-}
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-function Stats({ items }: { items: [number | string, string][] }) {
-  return <dl className="stats">{items.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+  return <Story slides={build(data, period, wrap(data, period), picked, setPicked)} />;
 }
 
 // A week is one screen; a month and a year are a few.

@@ -12,6 +12,7 @@ The timeline should build itself from normal use.
 - Points, levels, the weekly goal, badges and wraps are computed in `lib/journey.ts` from saved rows. Nothing is stored and no model is called for them.
 - Points: 10 a line, 5 a day read, 50 a finished book, 50 a week with 5 or more days read. Five levels and eight badges; the reader type comes from the most used tag.
 - Wraps (`app/journey/wrapped/[period]`): weekly is one screen; monthly and yearly are stories. They always cover the current period. The week (Monday to Sunday, India time) is always open, the month from the 25th, the year from 18 December. Outside those dates the month and year are locked, and past ones cannot be reopened.
+- A finished book has its own wrap (`app/journey/[id]/wrapped`). It opens after **Mark finished** (or saving the status as finished on the book page) and stays linked from the book page. It is never locked, and is counted from saved rows with no model call. Days read are those between the start and finish dates, since reading days are not logged per book; no length is shown if the start is not before the finish. Adding a past book as finished does not open it.
 - Wraps are moved by tapping (left third back, the rest on) or swiping. Share is an icon beside close. Hidden buttons serve keyboards and screen readers.
 - An earned badge can be shared as a picture (`drawBadge` in `lib/share-image.ts`).
 - The "line of the month/year" is the newest line unless the reader picks another. The pick is not saved.

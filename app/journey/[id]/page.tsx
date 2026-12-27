@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { LANGUAGES, LINE_COLUMNS, Line, today } from "@/lib/books";
 import { createClient } from "@/lib/supabase/client";
+import { Icon } from "../../action";
 import LineCard from "../../line-card";
 import Mic from "../../mic";
 import Recap from "../recap";
@@ -17,6 +18,8 @@ export default function BookStory() {
   const [book, setBook] = useState<Book | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [message, setMessage] = useState("Loading…");
+  // The status as saved, which the buttons above can differ from until Save.
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
     const supabase = createClient();
@@ -26,6 +29,7 @@ export default function BookStory() {
     ]).then(([b, l]) => {
       if (b.error || l.error) return setMessage("Could not load this book. Reload to try again.");
       setBook(b.data);
+      setSaved(b.data?.status ?? "");
       setLines(l.data as unknown as Line[]);
       setMessage(b.data ? "" : "This book was not found.");
     });
@@ -42,7 +46,10 @@ export default function BookStory() {
     const { id: _, ...fields } = book!;
     const { error } = await createClient().from("books")
       .update({ ...fields, title: fields.title.trim(), author: fields.author?.trim() || null, takeaway: fields.takeaway?.trim() || null }).eq("id", id);
-    setMessage(error ? "Could not save. Try again." : "Saved.");
+    if (error) return setMessage("Could not save. Try again.");
+    if (book!.status === "finished" && saved !== "finished") return router.push(`/journey/${id}/wrapped`);
+    setSaved(book!.status);
+    setMessage("Saved.");
   }
 
   async function remove() {
@@ -93,6 +100,13 @@ export default function BookStory() {
             {message && <p className="note" role="status">{message}</p>}
             <button className="btn">Save changes</button>
           </form>
+
+          {saved === "finished" && (
+            <Link href={`/journey/${id}/wrapped`} className="wrap-tile year book-wrap">
+              <span><strong>Book wrap</strong><small>Your time with this book, to look back on and share</small></span>
+              <Icon name="chevron" />
+            </Link>
+          )}
 
           <Recap title={`Recap of ${book.title}`} lineCount={lines.length} bookId={id} />
 

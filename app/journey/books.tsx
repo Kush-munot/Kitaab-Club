@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { LANGUAGES, today } from "@/lib/books";
 import { Data, JourneyBook, badges, wrap } from "@/lib/journey";
@@ -16,6 +17,7 @@ const short = (day: string) => new Date(day + "T00:00:00Z").toLocaleDateString("
 export default function Books({ data, onChange }: Props) {
   const [finishing, setFinishing] = useState<JourneyBook | null>(null);
   const [error, setError] = useState("");
+  const router = useRouter();
 
   async function addBook(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -86,7 +88,7 @@ export default function Books({ data, onChange }: Props) {
         </form>
       </details>
 
-      {finishing && <FinishSheet data={data} book={finishing} onClose={() => setFinishing(null)} onSaved={() => { setFinishing(null); onChange(); }} />}
+      {finishing && <FinishSheet data={data} book={finishing} onClose={() => setFinishing(null)} onSaved={() => router.push(`/journey/${finishing.id}/wrapped`)} />}
     </div>
   );
 }

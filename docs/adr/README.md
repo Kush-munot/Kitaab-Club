@@ -18,7 +18,7 @@ Read this index before changing how the app works. Each record says what was dec
 | Path | What it is |
 |---|---|
 | `app/capture/` | Photo, highlight, read, save (with cover scan) |
-| `app/journey/` | Tabs: `progress.tsx`, `books.tsx`, `timeline.tsx`; wraps (`wrapped/`), book story, recaps |
+| `app/journey/` | Tabs: `progress.tsx`, `books.tsx`, `timeline.tsx`; wraps (`wrapped/`, slide shell in `story.tsx`), book story and book wrap (`[id]/wrapped/`), recaps |
 | `lib/journey.ts` | Points, levels, badges and wrap figures |
 | `app/library/export.tsx`, `lib/export.ts` | Download lines (CSV) or a full backup (JSON) |
 | `app/library/import/` | Reading up to 10 old photos |
