@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, PointerEvent, useRef, useState } from "react";
 import { CELL, Grid, passageRects, paint } from "@/lib/highlight";
 import { Quad } from "@/lib/page";
@@ -12,6 +13,7 @@ import Scanner from "./scanner";
 const join = (first: string, next: string) => (first.endsWith("-") ? first.slice(0, -1) + next : `${first} ${next}`);
 
 export default function Capture() {
+  const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const photo = useRef<HTMLCanvasElement | null>(null);
   const grid = useRef<Grid | null>(null);
@@ -197,7 +199,7 @@ export default function Capture() {
               </label>
             )}
             {!!text && !firstPage && <button className="chip" onClick={nextPage}>Add next page</button>}
-            {text !== null && <SaveForm key={reads} text={text} />}
+            {text !== null && <SaveForm key={reads} text={text} onSaved={() => router.push("/library")} />}
           </div>
         )}
         {!hasPhoto && note && <p className="note" role="status">{note}</p>}

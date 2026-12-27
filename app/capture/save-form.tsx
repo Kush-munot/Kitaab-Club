@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { Book, LANGUAGES, detectLanguage, today } from "@/lib/books";
 import { createClient } from "@/lib/supabase/client";
 
-export default function SaveForm({ text }: { text: string }) {
+export default function SaveForm({ text, onSaved }: { text: string; onSaved: () => void }) {
   // Detected from the words, until the reader picks another.
   const [chosen, setChosen] = useState("");
   const language = chosen || detectLanguage(text);
@@ -47,6 +46,7 @@ export default function SaveForm({ text }: { text: string }) {
       // Saving a line counts as reading today. The line is already saved, so a failure here is not reported.
       await supabase.from("reading_days").upsert({ day: today() }, { onConflict: "user_id,day" });
       setState("saved");
+      onSaved();
     } catch {
       setError("Could not save. Check your connection and try again.");
       setState("idle");
@@ -54,7 +54,7 @@ export default function SaveForm({ text }: { text: string }) {
   }
 
   if (state === "saved")
-    return <p className="note" role="status">Saved. <Link href="/library">See your library</Link></p>;
+    return <p className="note" role="status">Saved.</p>;
 
   return (
     <form className="stack" onSubmit={save}>

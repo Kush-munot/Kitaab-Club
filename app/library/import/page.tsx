@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, useState } from "react";
 import { passageRects } from "@/lib/highlight";
 import { cropHighlights, openPhoto, readImage } from "@/lib/read-image";
@@ -11,6 +12,7 @@ type Result = { name: string; preview: string; text: string };
 
 // Camera roll rescue: read up to 10 already-highlighted photos, then review them one by one.
 export default function Import() {
+  const router = useRouter();
   const [results, setResults] = useState<Result[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [current, setCurrent] = useState(0);
@@ -45,6 +47,11 @@ export default function Import() {
   }
 
   const item = results[current];
+  // Moves to the next line to review, and to the library once the last one is saved.
+  const saved = () => {
+    if (current < results.length - 1) setCurrent(current + 1);
+    else if (!progress) router.push("/library");
+  };
   const edit = (text: string) => setResults((r) => r.map((x, i) => (i === current ? { ...x, text } : x)));
 
   return (
@@ -69,7 +76,7 @@ export default function Import() {
           <label className="field">Your line (edit if needed)
             <textarea dir="auto" rows={6} value={item.text} onChange={(e) => edit(e.target.value)} />
           </label>
-          <SaveForm key={current} text={item.text} />
+          <SaveForm key={current} text={item.text} onSaved={saved} />
           {current < results.length - 1 && <button className="chip" onClick={() => setCurrent(current + 1)}>Next line</button>}
         </section>
       )}

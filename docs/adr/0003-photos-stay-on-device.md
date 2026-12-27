@@ -17,6 +17,8 @@ Only the marked lines matter, page photos are private and OCR is paid per page.
 - Import reads up to 10 photos that are already highlighted and skips the rest.
 - Camera and gallery are separate inputs, because Android's picker for a plain image input offers no camera.
 
+Saving a captured line goes straight to the library. In a photo import it moves to the next line, and goes to the library after the last one.
+
 ## Consequences
 - No file storage is needed. Do not add uploading of whole photos without a new record.
 - One photo is one OCR page and one daily scan, however many passages it holds. A cover scan counts too.
