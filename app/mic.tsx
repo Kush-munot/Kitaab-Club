@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "./action";
 
 // Records a short clip and returns what was said. Browsers allow this only on https or localhost.
-// `round` is an icon button that records on a full screen, for the Ask bar.
-export default function Mic({ onText, round }: { onText: (text: string) => void; round?: boolean }) {
+// `round` is an icon button that records on a full screen, for the Ask bar. `action` sits in a row of buttons.
+export default function Mic({ onText, round, action }: { onText: (text: string) => void; round?: boolean; action?: boolean }) {
   const recorder = useRef<MediaRecorder | null>(null);
   const [supported, setSupported] = useState(false);
   const [state, setState] = useState<"idle" | "recording" | "busy">("idle");
@@ -63,9 +63,10 @@ export default function Mic({ onText, round }: { onText: (text: string) => void;
   );
   return (
     <>
-      <button type="button" className="chip" aria-pressed={state === "recording"} disabled={state === "busy"}
+      <button type="button" className={action ? "action" : "chip iconed"} aria-pressed={state === "recording"} disabled={state === "busy"}
         onClick={toggle}>
-        {state === "recording" ? "Stop" : state === "busy" ? "Listening…" : "🎤 Speak"}
+        <Icon name={state === "recording" ? "stop" : "mic"} />
+        {state === "recording" ? "Stop" : state === "busy" ? "Listening…" : "Speak"}
       </button>
       {error && <p className="note" role="alert">{error}</p>}
     </>

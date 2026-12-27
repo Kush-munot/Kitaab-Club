@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { LANGUAGES, today } from "@/lib/books";
 import { Data, JourneyBook, badges, wrap } from "@/lib/journey";
 import { createClient } from "@/lib/supabase/client";
-import { Icon } from "../action";
+import Action, { Icon } from "../action";
 import Mic from "../mic";
 import Cover from "./cover";
 
@@ -127,14 +127,16 @@ function FinishSheet({ data, book, onClose, onSaved }: { data: Data; book: Journ
         <label className="field">What did you take from it? (optional)
           <textarea rows={3} maxLength={2000} value={takeaway} onChange={(e) => setTakeaway(e.target.value)} />
         </label>
-        <Mic onText={(t) => setTakeaway((old) => [old, t].filter(Boolean).join(" "))} />
         <p className="unlock">
           <Icon name="book" />
           {unlocked.length ? `Unlocks the ${unlocked.join(" and ")} badge and ${points} points` : `Earns ${points} points`}
         </p>
         {error && <p className="note" role="alert">{error}</p>}
-        <button className="btn" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>
-        <button className="chip" onClick={() => dialog.current!.close()}>Not yet</button>
+        <div className="actions spread sheet-actions">
+          <Mic action onText={(t) => setTakeaway((old) => [old, t].filter(Boolean).join(" "))} />
+          <Action icon="copied" label={busy ? "Saving…" : "Save"} className="primary" disabled={busy} onClick={save} />
+          <Action icon="later" label="Not yet" onClick={() => dialog.current!.close()} />
+        </div>
       </div>
     </dialog>
   );
