@@ -18,9 +18,9 @@
 .auth form { display: flex; flex-direction: column; gap: 16px; }
 .auth input { width: 100%; min-height: 50px; }
 .auth .btn { margin-top: 4px; min-height: 52px; }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; border-radius: 30px; background: rgba(0,0,0,.06); }
-.tabs button { min-height: 42px; border: 0; border-radius: 30px; background: transparent; color: var(--mute); font: inherit; font-weight: 700; cursor: pointer; }
-.tabs button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.auth .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; border-radius: 30px; background: rgba(0,0,0,.06); }
+.auth .tabs button { min-height: 42px; border: 0; border-radius: 30px; background: transparent; color: var(--mute); font: inherit; font-weight: 700; cursor: pointer; }
+.auth .tabs button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
 .password { position: relative; }
 .password input { padding-right: 70px; }
 .password button { position: absolute; inset: 0 4px 0 auto; padding: 0 12px; border: 0; background: none; color: var(--mute); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }

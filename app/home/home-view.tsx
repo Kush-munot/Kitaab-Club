@@ -26,6 +26,24 @@ export default function HomeView({ email, books, line }: Props) {
 
       <ReadToday />
 
+      <section>
+        <h2 className="label">{line ? "Today’s line" : "A line to start with"}</h2>
+        <figure className="card quote">
+          {line ? (
+            <>
+              <p dir="auto">{line.body}</p>
+              <figcaption>{cite(line)}</figcaption>
+            </>
+          ) : (
+            <>
+              <p lang="sa"><mark>कर्मण्येवाधिकारस्ते</mark> <mark>मा फलेषु कदाचन।</mark></p>
+              <p className="muted">You have a right to your work, never to its fruits.</p>
+              <figcaption>Bhagavad Gita 2.47</figcaption>
+            </>
+          )}
+        </figure>
+      </section>
+
       <section className="hero-card">
         <div>
           <h2>Found a line worth keeping?</h2>
@@ -39,43 +57,23 @@ export default function HomeView({ email, books, line }: Props) {
         </ol>
       </section>
 
-      <div className="columns">
-        <section>
-          <h2 className="label">Your shelf</h2>
-          <div className="card">
-            {books.length === 0 ? (
-              <p>Your books appear here when you save a line.</p>
-            ) : (
-              <ul className="bookshelf">
-                {books.map((b, i) => (
-                  <li key={b.id}>
-                    <div className="cover" style={{ background: colors[i], height: 190 - (i % 2) * 16 }}>{b.title}</div>
-                    <span className="muted">{b.count} {b.count === 1 ? "line" : "lines"}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-
-        <section>
-          <h2 className="label">{line ? "Today’s line" : "A line to start with"}</h2>
-          <figure className="card quote">
-            {line ? (
-              <>
-                <p dir="auto">{line.body}</p>
-                <figcaption>{cite(line)}</figcaption>
-              </>
-            ) : (
-              <>
-                <p lang="sa"><mark>कर्मण्येवाधिकारस्ते</mark> <mark>मा फलेषु कदाचन।</mark></p>
-                <p className="muted">You have a right to your work, never to its fruits.</p>
-                <figcaption>Bhagavad Gita 2.47</figcaption>
-              </>
-            )}
-          </figure>
-        </section>
-      </div>
+      <section>
+        <h2 className="label">Your shelf</h2>
+        <div className="card">
+          {books.length === 0 ? (
+            <p>Your books appear here when you save a line.</p>
+          ) : (
+            <ul className="bookshelf">
+              {books.map((b, i) => (
+                <li key={b.id}>
+                  <div className="cover" style={{ background: colors[i], height: 190 - (i % 2) * 16 }}>{b.title}</div>
+                  <span className="muted">{b.count} {b.count === 1 ? "line" : "lines"}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
     </main>
   );
 }
