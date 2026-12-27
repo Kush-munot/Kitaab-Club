@@ -4,7 +4,7 @@ import "./landing.css";
 
 const steps = [
   { title: "Snap the page", text: "Photograph a page from your physical book. A marker line is picked up for you, or trace it with your finger." },
-  { title: "Get the words", text: "Only the highlighted part is read, in English or any of 22 Indian languages, detected for you." },
+  { title: "Get the words", text: "Only the highlighted part is read, in English or any of 22 Indian languages. Fix any word afterwards." },
   { title: "Come back to it", text: "Your lines stay with their book, ready to find and share." },
 ];
 
@@ -17,8 +17,11 @@ const modes = [
 
 const more = [
   { title: "Ask your library", text: "Say what is on your mind and get your own saved lines back." },
-  { title: "Reading journey", text: "Streaks, badges and weekly, monthly and yearly wraps." },
+  { title: "Reading journey", text: "Streaks, badges and wraps for your week, month, year and every book you finish." },
   { title: "Share cards", text: "Your favourite line as a story-sized picture, word for word." },
+  { title: "Word meanings", text: "Tap a word to see what it means in that line, in your language." },
+  { title: "A line a day", text: "Add the app to your phone and, if you like, get one of your own lines each morning." },
+  { title: "Yours to keep", text: "Export your lines or a full backup, and delete your account whenever you want." },
 ];
 
 export default async function Landing() {

@@ -13,13 +13,16 @@ You underline something in a book, photograph it, and never find it again. Kitaa
 - Landing page, email and password sign-in, and password reset
 - Photograph a page: marker highlights are detected, and you can add or erase them with a finger
 - Only the highlighted parts are sent to Sarvam Parse. It reads English and 22 Indian languages, and the language is detected for you
-- Edit the text that comes back, or join a passage across two pages
+- Edit the text that comes back, or join a passage across two pages. Saved lines can be edited too
 - Import up to 10 highlighted photos at once
 - Translate a line between 23 languages, listen to it in 11, or ask your library by voice
-- Reading journey with book stories, badges and recaps
+- Reading journey with book stories, badges and recaps, and wraps for the week, month, year and each finished book
+- Tap a word to see what it means in that line, in your language
 - Save lines by book, with theme tags from Sarvam-105B
 - Search your library, and ask it a question in your own words
 - Daily reading streak (saving a line counts, or tap "I read today"), today’s line and share cards
+- Install it as an app, and turn on a daily line notification if you want one (off by default)
+- Export your lines as CSV or everything as a JSON backup, and delete your account
 
 ## Coming next
 
@@ -43,7 +46,7 @@ You need Node 20.9 or newer, a [Supabase](https://supabase.com) project and a [S
    npm install
    ```
 
-2. Copy `.env.example` to `.env.local` and fill in the three values. Never commit that file.
+2. Copy `.env.example` to `.env.local` and fill in the Sarvam and Supabase values. The three push values are needed only for the daily notification (see [docs/SETUP.md](docs/SETUP.md)). Never commit that file.
 
 3. To use your own Supabase project, set up its tables and sign-in settings:
 
@@ -66,6 +69,8 @@ More on the database and sign-in settings is in [docs/SETUP.md](docs/SETUP.md).
 
 - Your page photo is not stored. Only the highlighted parts leave your device, to be read by Sarvam.
 - Database rules let each user see only their own rows.
+- Looking up a word sends that saved line to Sarvam.
+- A daily line notification can show on a locked screen.
 
 ## License
 

@@ -25,6 +25,10 @@ Each user can read 10 photos a day, and everyone together 50 (India time). Chang
 2. Add the environment variables `SARVAM_API_KEY` (mark it secret), `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then deploy.
 3. In `supabase/config.jsonc`, change `site_url` and the redirect URL to the Netlify address, then run `npx supabase config push`.
 
+# Daily line notification
+
+Netlify and `.env.local` need `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (secret) and `PUSH_SECRET` (secret). Make the key pair with `npx web-push generate-vapid-keys`. The database holds only the hash of `PUSH_SECRET`, written into `supabase/migrations/20261227100000_add_daily_line_push.sql`: on your own project, or to change it, replace that hash in a new migration that redefines `daily_push()` and `drop_push()`. See [adr/0009](adr/0009-daily-line-notification.md).
+
 # Sign-in
 
 Email and password, with no confirmation email, so anyone can create an account with any address.
