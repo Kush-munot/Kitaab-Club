@@ -3,6 +3,7 @@ import "./home.css";
 import { Line, cite } from "@/lib/books";
 import ReadToday from "./read-today";
 import DeleteAccount from "./delete-account";
+import { DailyLine, SignOut } from "./daily-line";
 
 const colors = ["#2E4858", "#3D2A5A", "#8C3B1F"];
 
@@ -19,10 +20,8 @@ export default function HomeView({ email, books, line }: Props) {
         <details className="account">
           <summary aria-label="Account">{email.charAt(0).toUpperCase()}</summary>
           <div className="panel">
-            <form action="/auth/signout" method="post">
-              <p className="muted">{email}</p>
-              <button className="btn ghost">Sign out</button>
-            </form>
+            <SignOut email={email} />
+            <DailyLine />
             <DeleteAccount />
           </div>
         </details>

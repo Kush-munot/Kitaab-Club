@@ -12,6 +12,7 @@ Read this index before changing how the app works. Each record says what was dec
 | [0006](0006-limiting-sarvam-spend.md) | Daily scan limit (AI text calls are not capped) | API routes, quotas |
 | [0007](0007-reading-streak.md) | Streak rules | streak, `reading_days` |
 | [0008](0008-journey-and-recaps.md) | Timeline, points, wraps and recaps | journey, gamification, book status, `recaps` |
+| [0009](0009-daily-line-notification.md) | Daily line notification, opt-in | push, `public/sw.js`, scheduled functions |
 
 ## Where things are
 
@@ -19,6 +20,8 @@ Read this index before changing how the app works. Each record says what was dec
 |---|---|
 | `app/capture/` | Photo, highlight, read, save (with cover scan) |
 | `app/home/delete-account.tsx` | Delete account, from the account menu on Home |
+| `app/home/daily-line.tsx`, `lib/push-client.ts`, `public/sw.js` | Turning the daily notification on and showing it |
+| `lib/daily-push.ts`, `netlify/functions/` | Sending it |
 | `app/journey/` | Tabs: `progress.tsx`, `books.tsx`, `timeline.tsx`; wraps (`wrapped/`, slide shell in `story.tsx`), book story and book wrap (`[id]/wrapped/`), recaps |
 | `lib/journey.ts` | Points, levels, badges and wrap figures |
 | `app/library/export.tsx`, `lib/export.ts` | Download lines (CSV) or a full backup (JSON) |
