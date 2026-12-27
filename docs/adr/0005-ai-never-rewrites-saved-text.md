@@ -13,6 +13,7 @@ People save exact lines. A paraphrased or invented quote would break trust.
 - Ask is a chat: each question is answered on its own, and the thread is not saved. Its theme buttons come from the tags on the reader's own lines (up to 6) and match in the database with no model, so they cannot return an unrelated theme. Only typed or spoken questions go to the model. The last 3 questions are kept in the browser (`localStorage`).
 
 - Only the reader changes saved text: **Edit** on a line card changes the line, page and note. Tags are not chosen again, so editing makes no model call.
+- **Word meaning** (`app/word-meaning.tsx`): the reader picks it from a card's menu, then taps a word. The whole line is sent with that word marked, so the meaning fits the context. The answer is written by the model, labelled as possibly wrong, and never saved. The same lookup is not repeated until a reload; the chosen language is kept in the browser.
 
 ## Consequences
 - Never display model output as the user's saved text.

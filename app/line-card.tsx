@@ -5,6 +5,7 @@ import { LANGUAGES, Line, SPEAKABLE, ai, cite, detectLanguage } from "@/lib/book
 import { createClient } from "@/lib/supabase/client";
 import Action, { Icon } from "./action";
 import ShareButton from "./share-button";
+import WordMeaning from "./word-meaning";
 
 type Props = { line: Line; onDelete?: () => void; onEdit?: (line: Line) => void };
 
@@ -16,6 +17,7 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
   const [translated, setTranslated] = useState<{ to: string; text: string } | null>(null);
   const [audio, setAudio] = useState("");
   const [error, setError] = useState("");
+  const [defining, setDefining] = useState(false);
   const [menu, setMenu] = useState<"" | "down" | "up">("");
   const corner = useRef<HTMLDivElement>(null);
 
@@ -101,7 +103,7 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
           onClick={(e) => {
             // Opens upwards when the bottom bar would cover it.
             const { top, bottom } = e.currentTarget.getBoundingClientRect();
-            setMenu(menu ? "" : window.innerHeight - bottom < 370 && top > 300 ? "up" : "down");
+            setMenu(menu ? "" : window.innerHeight - bottom < 420 && top > 300 ? "up" : "down");
           }}
         >
           <Icon name="more" />
@@ -109,6 +111,7 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
         {/* Hidden rather than removed, so the share dialog inside it survives the menu closing. */}
         <div className={`menu ${menu || "closed"}`} onClick={() => setMenu("")}>
           <ShareButton text={shareText} source={cite(line)} icon />
+          <Action icon="book" label="Word meaning" onClick={() => setDefining(true)} />
           <Action icon="translate" label="Translate" disabled={!!busy} onClick={() => setChoosing(!choosing)} />
           {/* Shown only where there is a voice for the language. */}
           {SPEAKABLE.has(language) && <Action icon="listen" label="Listen" disabled={!!busy || !!audio} onClick={listen} />}
@@ -116,7 +119,9 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
           {onDelete && <Action icon="delete" label="Delete" className="danger" onClick={onDelete} />}
         </div>
       </div>
-      <blockquote dir="auto">{line.body}</blockquote>
+      {defining
+        ? <WordMeaning text={line.body} onDone={() => setDefining(false)} />
+        : <blockquote dir="auto">{line.body}</blockquote>}
       <div className="meta">
         <p className="hint">{cite(line)}</p>
         {line.note && <p className="hint memo">{language === "sa-IN" ? "Meaning" : "Note"}: {line.note}</p>}

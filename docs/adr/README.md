@@ -24,12 +24,13 @@ Read this index before changing how the app works. Each record says what was dec
 | `app/library/import/` | Reading up to 10 old photos |
 | `app/library/`, `app/ask/`, `app/home/` | Signed-in screens |
 | `app/line-card.tsx` | A saved line: edit, share, translate, listen. Actions sit in a three-dots menu so the words stand out. Up to 3 tags: right of the book and page on desktop (800 px and up), on their own line on phones |
+| `app/word-meaning.tsx` | Tap a word to see what it means in that line |
 | `app/share-button.tsx`, `lib/share-image.ts` | Share card |
 | `app/action.tsx` | Icon-with-label buttons on line cards and the share dialog. Keep the labels: phones have no tooltips |
 | `app/mic.tsx`, `app/api/transcribe/` | Voice input. `round` records on a full screen (Ask) |
 | `app/ask/` | Chat over saved lines: theme buttons, surprise, typed or spoken questions |
 | `app/api/parse/` | Sarvam Parse (OCR) |
-| `app/api/ai/` | Tags, Ask, captions, translation, speech, cover details, recaps |
+| `app/api/ai/` | Tags, Ask, captions, translation, word meaning, speech, cover details, recaps |
 | `lib/read-image.ts` | Open a photo, blur check, crop, call Parse |
 | `lib/page.ts`, `app/capture/scanner.tsx` | Finding and flattening the page |
 | `lib/highlight.ts` | Highlight detection and crop rectangles |
