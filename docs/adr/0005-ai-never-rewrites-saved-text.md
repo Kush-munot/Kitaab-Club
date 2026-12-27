@@ -7,7 +7,7 @@ People save exact lines. A paraphrased or invented quote would break trust.
 
 ## Decision
 - Tags are chosen from the fixed list in `lib/books.ts`; anything else the model says is dropped. Tagging happens once, at save, and a failure does not block the save.
-- Ask sends the newest 150 lines (300 characters each) and gets back numbers. The app shows the matching rows from the database word for word.
+- Ask sends the newest 150 lines (300 characters each) to Sarvam Prism (`lib/prism.ts`), which returns a probability per line and writes no text. Each line is scored with two wordings and averaged. Under 0.4 it is left out; 0.7 and up is labelled **Strong match**, the rest **Loose match**; at most 5 are shown. The thresholds come from trials on a few sample lines, not a measured set. The app shows the matching rows from the database word for word.
 - Library search runs in the browser with no AI.
 - The share image is drawn on a canvas from the saved text. A suggested caption is separate and editable, and can be copied. Copying falls back to `execCommand` because the clipboard API is missing on plain `http`.
 - Ask is a chat: each question is answered on its own, and the thread is not saved. Its theme buttons come from the tags on the reader's own lines (up to 6) and match in the database with no model, so they cannot return an unrelated theme. Only typed or spoken questions go to the model. The last 3 questions are kept in the browser (`localStorage`).

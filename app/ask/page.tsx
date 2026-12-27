@@ -7,7 +7,9 @@ import { Icon } from "../action";
 import LineCard from "../line-card";
 import Mic from "../mic";
 
-type Turn = { id: number; question: string; lines: Line[]; message: string };
+// `strong` marks the lines Prism is sure of. Theme buttons and Surprise me have no score.
+type Found = { lines: Line[]; strong?: Set<string> };
+type Turn = Found & { id: number; question: string; message: string };
 
 // A button for each theme, worded the way a reader might ask.
 const PHRASES: Record<string, string> = {
@@ -41,16 +43,19 @@ export default function Ask() {
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [turns, busy]);
 
   // Shows the question at once, then its lines when they arrive.
-  async function answer(asked: string, find: () => Promise<Line[]>) {
+  async function answer(asked: string, find: () => Promise<Found>) {
     const id = Date.now();
     setBusy(true);
     setTurns((t) => [...t, { id, question: asked, lines: [], message: "" }]);
-    const finish = (lines: Line[], message: string) => setTurns((t) => t.map((turn) => (turn.id === id ? { ...turn, lines, message } : turn)));
+    const finish = (found: Found, message: string) => setTurns((t) => t.map((turn) => (turn.id === id ? { ...turn, ...found, message } : turn)));
     try {
-      const lines = await find();
-      finish(lines, lines.length ? `${lines.length} ${lines.length === 1 ? "line" : "lines"} from your library` : "Nothing in your saved lines fits that.");
+      const found = await find();
+      const { lines, strong } = found;
+      finish(found, !lines.length ? "Nothing in your saved lines fits that."
+        : strong && !strong.size ? "Nothing fits closely. These come nearest."
+        : `${lines.length} ${lines.length === 1 ? "line" : "lines"} from your library`);
     } catch (e) {
-      finish([], (e as Error).message);
+      finish({ lines: [] }, (e as Error).message);
     }
     setBusy(false);
   }
@@ -63,12 +68,12 @@ export default function Ask() {
   const query = () => createClient().from("lines").select(LINE_COLUMNS);
 
   // A theme button reads the tags saved with each line. No model, so nothing unrelated slips in.
-  const theme = (tag: string) => answer(PHRASES[tag], () => read((q) => q.contains("tags", [tag]).order("created_at", { ascending: false }).limit(10)));
+  const theme = (tag: string) => answer(PHRASES[tag], async () => ({ lines: await read((q) => q.contains("tags", [tag]).order("created_at", { ascending: false }).limit(10)) }));
 
-  const surprise = () => answer("Surprise me", () => read((q) => {
+  const surprise = () => answer("Surprise me", async () => ({ lines: await read((q) => {
     const at = Math.floor(Math.random() * total);
     return q.order("created_at").range(at, at);
-  }));
+  }) }));
 
   function ask(text: string) {
     const asked = text.trim().slice(0, 500);
@@ -80,9 +85,13 @@ export default function Ask() {
     answer(asked, async () => {
       const reply = await fetch("/api/ai", { method: "POST", body: JSON.stringify({ action: "ask", text: asked }) }).then((r) => r.json()).catch(() => ({ error: "No connection." }));
       if (reply.error) throw new Error(reply.error);
-      if (!reply.ids.length) return [];
-      const found = await read((q) => q.in("id", reply.ids));
-      return reply.ids.flatMap((id: string) => found.filter((l) => l.id === id));
+      const matches: { id: string; strong: boolean }[] = reply.matches;
+      if (!matches.length) return { lines: [] };
+      const found = await read((q) => q.in("id", matches.map((m) => m.id)));
+      return {
+        lines: matches.flatMap((m) => found.filter((l) => l.id === m.id)),
+        strong: new Set(matches.filter((m) => m.strong).map((m) => m.id)),
+      };
     });
   }
 
@@ -119,7 +128,7 @@ export default function Ask() {
             <section key={turn.id} className="stack">
               <p className="bubble">{turn.question}</p>
               <p className="hint" role="status">{busy && i === turns.length - 1 ? "Looking…" : turn.message}</p>
-              <ul className="lines">{turn.lines.map((l) => <LineCard key={l.id} line={l} />)}</ul>
+              <ul className="lines">{turn.lines.map((l) => <LineCard key={l.id} line={l} match={turn.strong && (turn.strong.has(l.id) ? "Strong match" : "Loose match")} />)}</ul>
             </section>
           ))}
           <div ref={end} className="chat-end" />

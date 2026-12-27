@@ -34,7 +34,7 @@ The full plan is in [docs/FEATURES.md](docs/FEATURES.md).
 
 - Next.js 16 and React 19
 - Supabase for sign-in and Postgres, with Row Level Security
-- Sarvam: Parse (reading pages), Saaras (speech to text), Bulbul (text to speech), Sarvam-Translate and Sarvam-105B
+- Sarvam: Parse (reading pages), Saaras (speech to text), Bulbul (text to speech), Sarvam-Translate, Sarvam-105B and Sarvam Prism (which saved lines fit your question)
 
 ## Run it
 

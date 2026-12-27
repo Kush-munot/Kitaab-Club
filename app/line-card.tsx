@@ -7,9 +7,9 @@ import Action, { Icon } from "./action";
 import ShareButton from "./share-button";
 import WordMeaning from "./word-meaning";
 
-type Props = { line: Line; onDelete?: () => void; onEdit?: (line: Line) => void };
+type Props = { line: Line; onDelete?: () => void; onEdit?: (line: Line) => void; match?: string };
 
-export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
+export default function LineCard({ line: initial, onDelete, onEdit, match }: Props) {
   const [line, setLine] = useState(initial);
   const [draft, setDraft] = useState<{ body: string; page: string; note: string } | null>(null);
   const [choosing, setChoosing] = useState(false);
@@ -119,6 +119,7 @@ export default function LineCard({ line: initial, onDelete, onEdit }: Props) {
           {onDelete && <Action icon="delete" label="Delete" className="danger" onClick={onDelete} />}
         </div>
       </div>
+      {match && <p className={match === "Strong match" ? "match strong" : "match"}>{match}</p>}
       {defining
         ? <WordMeaning text={line.body} onDone={() => setDefining(false)} />
         : <blockquote dir="auto">{line.body}</blockquote>}
