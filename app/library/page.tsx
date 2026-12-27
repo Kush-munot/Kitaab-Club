@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { LANGUAGES, LINE_COLUMNS, Line } from "@/lib/books";
 import { createClient } from "@/lib/supabase/client";
 import LineCard from "../line-card";
+import Export from "./export";
 
 export default function Library() {
   const [lines, setLines] = useState<Line[] | null>(null);
@@ -45,7 +46,10 @@ export default function Library() {
   return (
     <main className="page narrow">
       <h1>Your library</h1>
-      <p><Link href="/library/import" className="chip file">Import old photos</Link></p>
+      <div className="row wrap tools">
+        <Link href="/library/import" className="chip file">Import old photos</Link>
+        <Export />
+      </div>
       {error && <p className="note" role="alert">{error}</p>}
       {!lines && !error && <p className="hint">Loading…</p>}
       {lines?.length === 0 && <p>No lines yet. <Link href="/capture">Capture your first one</Link>.</p>}

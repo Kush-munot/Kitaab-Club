@@ -9,6 +9,7 @@ Libraries are private.
 - Email and password sign-in. Email confirmation is off because Supabase's built-in sender cannot reach the public.
 - Every user table has Row Level Security limited to `user_id = auth.uid()`, and nothing is granted to `anon`.
 - Pages read and write books, lines and reading days directly with the browser Supabase client. There is no CRUD API of our own.
+- **Export** (Library) builds the reader's files in the browser with the same client, so Row Level Security decides what is in them. CSV has the lines; the JSON backup has books, lines, reading days and recaps. There is no restore from a file yet. CSV cells that a spreadsheet would run as a formula get a leading apostrophe; the backup keeps the exact text.
 - Server code checks the user with `getUser()` from `lib/supabase/server.ts`.
 - Signed-out visitors are redirected by a `layout.tsx` or page in each private route.
 

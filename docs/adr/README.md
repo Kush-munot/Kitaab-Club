@@ -20,6 +20,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `app/capture/` | Photo, highlight, read, save (with cover scan) |
 | `app/journey/` | Tabs: `progress.tsx`, `books.tsx`, `timeline.tsx`; wraps (`wrapped/`), book story, recaps |
 | `lib/journey.ts` | Points, levels, badges and wrap figures |
+| `app/library/export.tsx`, `lib/export.ts` | Download lines (CSV) or a full backup (JSON) |
 | `app/library/import/` | Reading up to 10 old photos |
 | `app/library/`, `app/ask/`, `app/home/` | Signed-in screens |
 | `app/line-card.tsx` | A saved line: edit, share, translate, listen. Actions sit in a three-dots menu so the words stand out. Up to 3 tags: right of the book and page on desktop (800 px and up), on their own line on phones |
