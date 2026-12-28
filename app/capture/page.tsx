@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChangeEvent, PointerEvent, useEffect, useRef, useState } from "react";
 import { CELL, Grid, passageRects, paint } from "@/lib/highlight";
 import { Quad } from "@/lib/page";
-import { analyse, cropHighlights, openPhoto, pageCorners, readImage } from "@/lib/read-image";
+import { analyse, cropHighlights, cropPage, openPhoto, pageCorners, readImage } from "@/lib/read-image";
 import SaveForm from "./save-form";
 import Scanner from "./scanner";
 
@@ -30,6 +30,8 @@ export default function Capture() {
   const [reads, setReads] = useState(0);
   const [scan, setScan] = useState<{ source: HTMLCanvasElement; corners: Quad } | null>(null);
 
+  const original = useRef<HTMLCanvasElement | null>(null); // the photo before cropping
+
   // Brings the words into view once they are read; on a phone they land below the photo.
   const result = useRef<HTMLLabelElement>(null);
   useEffect(() => { if (reads) result.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [reads]);
@@ -48,10 +50,9 @@ export default function Capture() {
     setNote(""); setText(null); setScan(null);
     try {
       const { source } = await openPhoto(file);
+      original.current = source;
       const { corners, worthCropping } = pageCorners(source);
-      if (!worthCropping) return show(source);
-      setHasPhoto(false);
-      setScan({ source, corners });
+      show(worthCropping ? cropPage(source, corners) : source);
     } catch (e) {
       setNote((e as Error).message);
     }
@@ -59,6 +60,7 @@ export default function Capture() {
 
   // Puts a photo or cropped page on screen and marks any highlights in it.
   function show(source: HTMLCanvasElement) {
+    const cropped = source !== original.current;
     const opened = analyse(source);
     photo.current = source;
     grid.current = opened.grid;
@@ -71,13 +73,15 @@ export default function Capture() {
     draw();
     const found = passageRects(opened.grid).length;
     setPassages(found);
-    setNote((opened.blurry ? "This photo looks blurry. Retake it if the text comes out wrong. " : "")
+    setNote((cropped ? "Cropped to the page. " : "")
+      + (opened.blurry ? "This photo looks blurry. Retake it if the text comes out wrong. " : "")
       + (found ? `Found ${found} highlighted ${found === 1 ? "passage" : "passages"}. Adjust with your finger if needed.`
         : "No highlight found. Run your finger over the lines you want."));
   }
 
+  // Starts again from the whole photo, so a wrong automatic crop loses nothing.
   function recrop() {
-    const source = photo.current!;
+    const source = original.current!;
     setHasPhoto(false);
     setText(null);
     setNote("");
@@ -191,7 +195,7 @@ export default function Capture() {
               <button className="chip" aria-pressed={mode === "erase"} onClick={() => setMode("erase")}>Erase</button>
               <button className="chip" onClick={undo}>Undo</button>
               <button className="chip" onClick={clear}>Clear</button>
-              <button className="chip" disabled={busy} onClick={recrop}>Crop</button>
+              <button className="chip" disabled={busy} onClick={recrop}>Fix crop</button>
             </div>
             <p className="hint">To scroll, swipe beside or below the photo.</p>
             <button className="btn" disabled={busy || !passages} onClick={read}>{busy ? "Reading…" : "Read my lines"}</button>

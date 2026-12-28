@@ -1,7 +1,8 @@
 "use client";
 
 import { PointerEvent, useEffect, useRef, useState } from "react";
-import { Point, Quad, flatten } from "@/lib/page";
+import { Point, Quad } from "@/lib/page";
+import { cropPage } from "@/lib/read-image";
 
 type Props = { source: HTMLCanvasElement; corners: Quad; onDone: (page: HTMLCanvasElement) => void };
 
@@ -24,16 +25,6 @@ export default function Scanner({ source, corners, onDone }: Props) {
     setQuad((q) => q.map((p, i) => (i === dragging ? point : p)));
   }
 
-  function crop() {
-    const rgba = source.getContext("2d")!.getImageData(0, 0, width, height).data;
-    const flat = flatten(rgba, width, height, quad as Quad);
-    const page = document.createElement("canvas");
-    page.width = flat.width;
-    page.height = flat.height;
-    page.getContext("2d", { willReadFrequently: true })!.putImageData(new ImageData(flat.data, flat.width, flat.height), 0, 0);
-    onDone(page);
-  }
-
   return (
     <div className="stack">
       <p className="note">Drag the corners to the edges of the page.</p>
@@ -51,7 +42,7 @@ export default function Scanner({ source, corners, onDone }: Props) {
         </svg>
       </div>
       <div className="row wrap">
-        <button className="btn" onClick={crop}>Crop page</button>
+        <button className="btn" onClick={() => onDone(cropPage(source, quad as Quad))}>Crop page</button>
         <button className="btn ghost" onClick={() => onDone(source)}>Use whole photo</button>
       </div>
     </div>

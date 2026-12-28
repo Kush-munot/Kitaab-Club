@@ -11,7 +11,7 @@ Only the marked lines matter, page photos are private and OCR is paid per page.
 - Automatic detection keeps only areas that are wider than tall with plain paper around them, so a tablecloth or fingers are not marked. Painted strokes are not filtered.
 - OCR blocks tagged `image` are dropped: their text is the model's description of a picture.
 - Only the highlighted crops are stitched into one JPEG and sent for OCR. **Exception:** scanning a book cover sends the whole cover photo, scaled down.
-- Like a document scanner, `lib/page.ts` finds the page's four corners and flattens it in the browser before highlight detection. The reader can drag the corners or use the whole photo. No library is used. Page finding looks for the largest light area, so it can miss on a pale or cluttered background.
+- Like a document scanner, `lib/page.ts` finds the page's four corners and flattens it in the browser before highlight detection. The crop is applied without asking (asking was an extra step on every photo) when the find covers 25% to 92% of the photo, with the corners moved 8% outward so words at the edge survive; otherwise the whole photo is used. **Fix crop** starts again from the whole photo, where the reader can drag the corners or keep all of it. No library is used. Page finding looks for the largest light area (a block counts when half of it is light, so print does not split the page), so it can miss on a pale or cluttered background and does not find a dark cover.
 - A passage can span two pages: two reads joined as text, stored as one line.
 - A sharpness check (`sharpness()` in `lib/read-image.ts`) warns about blurry photos but does not block.
 - Import reads up to 10 photos that are already highlighted and skips the rest.

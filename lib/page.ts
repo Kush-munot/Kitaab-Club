@@ -19,7 +19,8 @@ export function findPage(rgba: Uint8ClampedArray, width: number, height: number)
           if (max > 110 && max - Math.min(rgba[i], rgba[i + 1], rgba[i + 2]) < 55) light++;
         }
       }
-      paper[cy * cols + cx] = light >= (STEP / 2) ** 2 * 0.9 ? 1 : 0;
+      // Half is enough: printed text and pictures would otherwise break a page into pieces.
+      paper[cy * cols + cx] = light >= (STEP / 2) ** 2 * 0.5 ? 1 : 0;
     }
   }
   // Shrink first, to cut thin links to other light things (a lace cloth, a wall).
