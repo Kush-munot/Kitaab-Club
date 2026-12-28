@@ -34,6 +34,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `app/action.tsx` | Icon-with-label buttons on line cards and the share dialog. Keep the labels: phones have no tooltips |
 | `app/mic.tsx`, `app/api/transcribe/` | Voice input. `round` records on a full screen (Ask) |
 | `app/ask/` | Chat over saved lines: theme buttons, surprise, typed or spoken questions |
+| `lib/dictate.ts` | Tidying a spoken takeaway (Sarvam Dictate) |
 | `lib/prism.ts` | Scoring lines for Ask (Sarvam Prism) |
 | `app/api/parse/` | Sarvam Parse (OCR) |
 | `app/api/ai/` | Tags, Ask, captions, translation, word meaning, speech, cover details, recaps |

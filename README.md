@@ -34,7 +34,7 @@ The full plan is in [docs/FEATURES.md](docs/FEATURES.md).
 
 - Next.js 16 and React 19
 - Supabase for sign-in and Postgres, with Row Level Security
-- Sarvam: Parse (reading pages), Saaras (speech to text), Bulbul (text to speech), Sarvam-Translate, Sarvam-105B and Sarvam Prism (which saved lines fit your question)
+- Sarvam: Parse (reading pages), Saaras (speech to text), Bulbul (text to speech), Sarvam-Translate, Sarvam-105B, Sarvam Prism (which saved lines fit your question) and Dictate (spoken book takeaways as clean text)
 
 ## Run it
 
@@ -70,6 +70,7 @@ More on the database and sign-in settings is in [docs/SETUP.md](docs/SETUP.md).
 - Your page photo is not stored. Only the highlighted parts leave your device, to be read by Sarvam.
 - Database rules let each user see only their own rows.
 - Looking up a word sends that saved line to Sarvam.
+- Speaking a takeaway sends the recording, with your book titles and authors for spelling, to Sarvam.
 - A daily line notification can show on a locked screen.
 
 ## License
