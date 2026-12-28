@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChangeEvent, PointerEvent, useRef, useState } from "react";
+import { ChangeEvent, PointerEvent, useEffect, useRef, useState } from "react";
 import { CELL, Grid, passageRects, paint } from "@/lib/highlight";
 import { Quad } from "@/lib/page";
 import { analyse, cropHighlights, openPhoto, pageCorners, readImage } from "@/lib/read-image";
@@ -29,6 +29,10 @@ export default function Capture() {
   const [seconds, setSeconds] = useState(0);
   const [reads, setReads] = useState(0);
   const [scan, setScan] = useState<{ source: HTMLCanvasElement; corners: Quad } | null>(null);
+
+  // Brings the words into view once they are read; on a phone they land below the photo.
+  const result = useRef<HTMLLabelElement>(null);
+  useEffect(() => { if (reads) result.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [reads]);
 
   function draw() {
     const canvas = canvasRef.current!, g = grid.current!;
@@ -189,11 +193,11 @@ export default function Capture() {
               <button className="chip" onClick={clear}>Clear</button>
               <button className="chip" disabled={busy} onClick={recrop}>Crop</button>
             </div>
-            <p className="hint">To scroll, swipe outside the photo.</p>
+            <p className="hint">To scroll, swipe beside or below the photo.</p>
             <button className="btn" disabled={busy || !passages} onClick={read}>{busy ? "Reading…" : "Read my lines"}</button>
             <p className="hint">Works in English and 22 Indian languages. Only the highlighted parts are sent to Sarvam. Your photo is not stored.</p>
             {text !== null && (
-              <label className="field">Your line (edit if needed)
+              <label ref={result} className="field">Your line (edit if needed)
                 <textarea dir="auto" value={text} rows={8} onChange={(e) => setText(e.target.value)} />
                 <span className="hint">Read in {seconds} seconds.{firstPage && " Check where the two pages join."}</span>
               </label>

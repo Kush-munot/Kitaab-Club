@@ -17,6 +17,8 @@ Only the marked lines matter, page photos are private and OCR is paid per page.
 - Import reads up to 10 photos that are already highlighted and skips the rest.
 - Camera and gallery are separate inputs, because Android's picker for a plain image input offers no camera.
 
+On a phone the photo and the crop view are kept to 62% of the screen height and 85% of its width, because touches on them paint or drag and would otherwise leave nowhere to swipe. Once the words are read, the page scrolls to them.
+
 Saving a captured line goes straight to the library. In a photo import it moves to the next line, and goes to the library after the last one.
 
 ## Consequences
