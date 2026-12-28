@@ -10,7 +10,7 @@ A hackathon web app (Sarvam Year-End Hackathon, submissions close 30 December 20
 - Supabase for sign-in and Postgres, using the hosted project directly.
 - Netlify for hosting (`netlify.toml`, Node 22). `FEATURES.md` still says Vercel; Netlify is what is configured.
 - Few dependencies.
-- Installable as an app: the manifest (`app/manifest.ts`) plus a popup (`app/install-prompt.tsx`) shown on each visit until installed. Chrome, Edge and Android get an Install button; iPhones get the Share steps. "Not now" hides it for that visit.
+- Installable as an app: the manifest (`app/manifest.ts`) plus a popup (`app/install-prompt.tsx`) shown on Home only, once a visit and at most twice in all on a browser (counted in `localStorage`), because showing it on every page annoyed. Chrome, Edge and Android get an Install button; iPhones get the Share steps.
 
 ## Consequences
 - This Next.js version differs from older ones. Read `node_modules/next/dist/docs/` first. Request middleware is `middleware.ts`, not Next 16's `proxy.ts`: Netlify's Next plugin could not package the Node.js proxy when deploying from Windows. `middleware` is deprecated (the build warns) and runs on the edge runtime; move back once the plugin handles `proxy`.
