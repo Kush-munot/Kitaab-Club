@@ -49,6 +49,7 @@ nav span { opacity: .55; }
 .chip.file { display: inline-flex; align-items: center; align-self: flex-start; text-decoration: none; font-size: 14px; }
 .translation { line-height: 1.7; }
 .match { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border: 1px dashed var(--line); border-radius: 30px; font-size: 12px; font-weight: 700; color: var(--mute); }
+.cover-scan { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; }
 .match.strong { border: 1px solid var(--yellow); background: var(--yellow); color: var(--ink); }
 .iconed { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .install { position: fixed; left: 12px; right: 12px; bottom: 88px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; max-width: 420px; margin: 0 auto; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 12px 30px rgba(0,0,0,.18); }

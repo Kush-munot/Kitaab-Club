@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import Action, { Icon } from "../action";
 import Mic from "../mic";
 import Cover from "./cover";
+import CoverScan, { CoverDetails } from "./cover-scan";
 
 type Props = { data: Data; onChange: () => void };
 
@@ -17,7 +18,15 @@ const short = (day: string) => new Date(day + "T00:00:00Z").toLocaleDateString("
 export default function Books({ data, onChange }: Props) {
   const [finishing, setFinishing] = useState<JourneyBook | null>(null);
   const [error, setError] = useState("");
+  const [added, setAdded] = useState(0); // a new key clears the cover scan's message
+  const addForm = useRef<HTMLFormElement>(null);
   const router = useRouter();
+
+  // Only what the cover gave is filled in; anything already typed stays.
+  function fill(details: CoverDetails) {
+    for (const [name, value] of Object.entries(details))
+      if (value) (addForm.current!.elements.namedItem(name) as HTMLInputElement).value = value;
+  }
 
   async function addBook(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,6 +43,7 @@ export default function Books({ data, onChange }: Props) {
     });
     if (error) return setError("Could not add the book.");
     element.reset();
+    setAdded((n) => n + 1);
     setError("");
     onChange();
   }
@@ -74,7 +84,8 @@ export default function Books({ data, onChange }: Props) {
       {error && <p className="note" role="alert">{error}</p>}
       <details className="card">
         <summary>Add a past or current book</summary>
-        <form className="stack" onSubmit={addBook}>
+        <form ref={addForm} className="stack" onSubmit={addBook}>
+          <CoverScan key={added} onFound={fill} />
           <label className="field">Title<input name="title" required pattern=".*\S.*" maxLength={200} /></label>
           <label className="field">Author (optional)<input name="author" maxLength={200} /></label>
           <label className="field">Language

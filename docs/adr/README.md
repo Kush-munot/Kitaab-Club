@@ -18,7 +18,7 @@ Read this index before changing how the app works. Each record says what was dec
 
 | Path | What it is |
 |---|---|
-| `app/capture/` | Photo, highlight, read, save (with cover scan) |
+| `app/capture/` | Photo, highlight, read, save |
 | `app/home/delete-account.tsx` | Delete account, from the account menu on Home |
 | `app/home/daily-line.tsx`, `lib/push-client.ts`, `public/sw.js` | Turning the daily notification on and showing it |
 | `lib/daily-push.ts`, `netlify/functions/` | Sending it |
@@ -34,6 +34,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `app/action.tsx` | Icon-with-label buttons on line cards and the share dialog. Keep the labels: phones have no tooltips |
 | `app/mic.tsx`, `app/api/transcribe/` | Voice input. `round` records on a full screen (Ask) |
 | `app/ask/` | Chat over saved lines: theme buttons, surprise, typed or spoken questions |
+| `app/journey/cover-scan.tsx` | Filling in a new book from its cover |
 | `lib/dictate.ts` | Tidying a spoken takeaway (Sarvam Dictate) |
 | `lib/prism.ts` | Scoring lines for Ask (Sarvam Prism) |
 | `app/api/parse/` | Sarvam Parse (OCR) |

@@ -18,6 +18,7 @@ You underline something in a book, photograph it, and never find it again. Kitaa
 - Translate a line between 23 languages, listen to it in 11, or ask your library by voice
 - Reading journey with book stories, badges and recaps, and wraps for the week, month, year and each finished book
 - Tap a word to see what it means in that line, in your language
+- Add a book by photographing its cover, then check the details it fills in
 - Save lines by book, with theme tags from Sarvam-105B
 - Search your library, and ask it a question in your own words
 - Daily reading streak (saving a line counts, or tap "I read today"), today’s line and share cards
@@ -67,7 +68,7 @@ More on the database and sign-in settings is in [docs/SETUP.md](docs/SETUP.md).
 
 ## Privacy
 
-- Your page photo is not stored. Only the highlighted parts leave your device, to be read by Sarvam.
+- Your page photo is not stored. Only the highlighted parts leave your device, to be read by Sarvam (a cover scan sends the whole cover photo).
 - Database rules let each user see only their own rows.
 - Looking up a word sends that saved line to Sarvam.
 - Speaking a takeaway sends the recording, with your book titles and authors for spelling, to Sarvam.
