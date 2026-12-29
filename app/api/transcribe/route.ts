@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   if (!(file instanceof File) || !file.size || file.size > 3_000_000 || !/^(audio|video)\//.test(file.type))
     return Response.json({ error: "Record up to 30 seconds of audio." }, { status: 400 });
   try {
-    // `clean` is a book takeaway: Dictate tidies it. A question for Ask stays as it was said.
+    // `clean` is a book takeaway: Dictate tidies it. A line from a book and a question for Ask stay as they were said.
     if (form.get("clean")) {
       const { data } = await (await createClient()).from("books").select("title, author").limit(500);
       return Response.json({ text: await dictate(file, (data ?? []).flatMap((b) => [b.title, b.author ?? ""])) });

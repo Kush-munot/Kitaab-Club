@@ -3,7 +3,7 @@ import { getUser } from "@/lib/supabase/server";
 import "./landing.css";
 
 const steps = [
-  { title: "Snap the page", text: "Photograph a page from your physical book. A marker line is picked up for you, or trace it with your finger." },
+  { title: "Snap the page", text: "Photograph a page from your physical book. A marker line is picked up for you, or trace it with your finger. No photo? Type or speak the line." },
   { title: "Get the words", text: "Only the highlighted part is read, in English or any of 22 Indian languages. Fix any word afterwards." },
   { title: "Come back to it", text: "Your lines stay with their book, ready to find and share." },
 ];

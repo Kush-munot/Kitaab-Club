@@ -18,7 +18,8 @@
 .home .label { display: flex; align-items: center; gap: 10px; margin: 32px 0 12px; font-size: 13px; letter-spacing: .06em; color: var(--mute); }
 .bookshelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 118px)); justify-content: space-around; align-items: end; gap: 12px; }
 .bookshelf li { display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 13px; }
-.bookshelf li > div { width: 100%; aspect-ratio: auto; margin: 0; font-size: 14px; }
+.bookshelf li > a { text-decoration: none; overflow: hidden; overflow-wrap: anywhere; }
+.bookshelf li > a { width: 100%; aspect-ratio: auto; margin: 0; font-size: 14px; }
 .bookshelf li > span { align-self: stretch; text-align: center; padding-top: 8px; border-top: 6px solid #B98A5A; margin: -14px -6px 0; }
 .home .quote { display: flex; flex-direction: column; justify-content: center; gap: 12px; font-size: 18px; line-height: 2; }
 .home .quote p { margin: 0; }
@@ -29,6 +30,9 @@
 .home .streak p { margin: 0; }
 .home .streak strong { font-size: 28px; }
 .home .quote p { overflow-wrap: anywhere; white-space: pre-line; }
+.home .lines { margin: 0 0 20px; }
+.home .line blockquote { font-size: 18px; line-height: 2; }
+.see-all { margin-top: 20px; font-size: 13px; font-weight: 700; }
 @media (min-width: 800px) {
   .hero-card { grid-template-columns: 1.3fr 1fr; padding: 36px; }
 }

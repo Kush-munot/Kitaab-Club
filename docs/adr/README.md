@@ -13,12 +13,14 @@ Read this index before changing how the app works. Each record says what was dec
 | [0007](0007-reading-streak.md) | Streak rules | streak, `reading_days` |
 | [0008](0008-journey-and-recaps.md) | Timeline, points, wraps and recaps | journey, gamification, book status, `recaps` |
 | [0009](0009-daily-line-notification.md) | Daily line notification, opt-in | push, `public/sw.js`, scheduled functions |
+| [0010](0010-book-recommendations.md) | What to read next: themes, Open Library, Prism | recommendations |
 
 ## Where things are
 
 | Path | What it is |
 |---|---|
-| `app/capture/` | Photo, highlight, read, save |
+| `app/capture/` | Photo, highlight, read, save; or type or speak the line. Before anything is picked it shows the ways in, a photo tip and the two newest lines (`last-saved.tsx`) |
+| `app/home/page.tsx` | Today’s line (one a day from the whole library, shown as a line card) and the shelf, which opens books |
 | `app/home/delete-account.tsx` | Delete account, from the account menu on Home |
 | `app/home/daily-line.tsx`, `lib/push-client.ts`, `public/sw.js` | Turning the daily notification on and showing it |
 | `lib/daily-push.ts`, `netlify/functions/` | Sending it |
@@ -36,7 +38,8 @@ Read this index before changing how the app works. Each record says what was dec
 | `app/ask/` | Chat over saved lines: theme buttons, surprise, typed or spoken questions |
 | `app/journey/cover-scan.tsx` | Filling in a new book from its cover |
 | `lib/dictate.ts` | Tidying a spoken takeaway (Sarvam Dictate) |
-| `lib/prism.ts` | Scoring lines for Ask (Sarvam Prism) |
+| `lib/prism.ts` | Scoring by Sarvam Prism, for Ask and recommendations |
+| `app/journey/recommend.tsx`, `app/api/recommend/`, `lib/open-library.ts` | What should I read next? |
 | `app/api/parse/` | Sarvam Parse (OCR) |
 | `app/api/ai/` | Tags, Ask, captions, translation, word meaning, speech, cover details, recaps |
 | `lib/read-image.ts` | Open a photo, blur check, crop, call Parse |
@@ -46,7 +49,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `lib/language.ts` | The 23 languages, detection by script, which have a voice |
 | `supabase/migrations/` | Database schema |
 
-Product plan: [../FEATURES.md](../FEATURES.md). It is the original plan; some details differ from what was built. Setup: [../SETUP.md](../SETUP.md).
+Product plan: [../FEATURES.md](../FEATURES.md). It is the original plan; some details differ from what was built. Setup: [../SETUP.md](../SETUP.md). How book recommendations were chosen: [book recommendations](../book-recommendations.md).
 
 ## Checking a change
 

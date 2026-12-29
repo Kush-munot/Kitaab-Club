@@ -6,8 +6,9 @@ import { Data, Kind, WEEKLY_GOAL, addDays, badges, level, periodOf, weekStart, w
 import { drawBadge } from "@/lib/share-image";
 import { Icon, icons } from "../action";
 import ShareButton from "../share-button";
+import Recommend from "./recommend";
 
-// Level, streak, wraps and badges.
+// Level, streak, what to read next, wraps and badges.
 export default function Progress({ data }: { data: Data }) {
   const now = today();
   const points = wrap(data, { from: "0000-01-01", to: "9999-12-31" }).points;
@@ -41,6 +42,8 @@ export default function Progress({ data }: { data: Data }) {
         </ol>
         <p className="hint">Weekly goal: {read} of {WEEKLY_GOAL} days. {left > 0 ? `${left} more for 50 bonus points.` : "Done, 50 bonus points earned."}</p>
       </section>
+
+      <Recommend data={data} />
 
       <h2>Your wraps</h2>
       <WrapTile kind="week" title="Weekly wrap" now={now} />

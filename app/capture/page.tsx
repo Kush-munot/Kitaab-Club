@@ -6,11 +6,16 @@ import { ChangeEvent, PointerEvent, useEffect, useRef, useState } from "react";
 import { CELL, Grid, passageRects, paint } from "@/lib/highlight";
 import { Quad } from "@/lib/page";
 import { analyse, cropHighlights, cropPage, openPhoto, pageCorners, readImage } from "@/lib/read-image";
+import Mic from "../mic";
+import { Icon } from "../action";
+import LastSaved from "./last-saved";
 import SaveForm from "./save-form";
 import Scanner from "./scanner";
 
 // Joins a passage that runs onto the next page, mending a word split by a hyphen.
 const join = (first: string, next: string) => (first.endsWith("-") ? first.slice(0, -1) + next : `${first} ${next}`);
+// Adds spoken words after what is already there.
+const add = (text: string, said: string) => (text.trim() ? `${text.trimEnd()} ${said}` : said);
 
 export default function Capture() {
   const router = useRouter();
@@ -29,6 +34,9 @@ export default function Capture() {
   const [seconds, setSeconds] = useState(0);
   const [reads, setReads] = useState(0);
   const [scan, setScan] = useState<{ source: HTMLCanvasElement; corners: Quad } | null>(null);
+  // Typing or speaking a line, with no photo. Kept while the reader looks at the photo side.
+  const [writing, setWriting] = useState(false);
+  const [typed, setTyped] = useState("");
 
   const original = useRef<HTMLCanvasElement | null>(null); // the photo before cropping
 
@@ -47,7 +55,7 @@ export default function Capture() {
   }
 
   async function load(file: File) {
-    setNote(""); setText(null); setScan(null);
+    setNote(""); setText(null); setScan(null); setWriting(false);
     try {
       const { source } = await openPhoto(file);
       original.current = source;
@@ -162,32 +170,69 @@ export default function Capture() {
     setNote("Now photograph the next page and highlight the rest of the passage.");
   }
 
+  // Nothing picked yet: the ways in are shown large, with a tip and the last lines saved.
+  const start = !hasPhoto && !writing && !scan;
+
   return (
-    <main className="page">
+    <main className={start ? "page narrow" : "page"}>
       <Link href="/home" className="back">‹ Back</Link>
-      <h1>Highlight the line you liked</h1>
+      <h1>{writing ? "Type or speak your line" : start ? "Save a line" : "Highlight the line you liked"}</h1>
 
       <div className="capture">
         <div>
           {/* Two inputs: Android's picker for a plain image input offers no camera. */}
-          <div className="row wrap">
-            <label className={hasPhoto ? "btn ghost" : "btn"}>
-              {hasPhoto ? "Retake" : "Take a photo"}
-              <input type="file" accept="image/*" capture="environment" hidden disabled={busy} onChange={pick} />
-            </label>
-            <label className="btn ghost">
-              Choose from gallery
-              <input type="file" accept="image/*" hidden disabled={busy} onChange={pick} />
-            </label>
-          </div>
-          {scan && <Scanner source={scan.source} corners={scan.corners} onDone={show} />}
+          {start ? (
+            <div className="ways">
+              {note && <p className="note" role="status">{note}</p>}
+              <label className="way main">
+                <Icon name="camera" /><strong>Take a photo</strong><span>Snap the page, mark the words</span>
+                <input type="file" accept="image/*" capture="environment" className="visually-hidden" onChange={pick} />
+              </label>
+              <label className="way">
+                <Icon name="image" /><strong>Gallery</strong><span>A photo you already have</span>
+                <input type="file" accept="image/*" className="visually-hidden" onChange={pick} />
+              </label>
+              <button type="button" className="way" onClick={() => setWriting(true)}>
+                <Icon name="mic" /><strong>Type or speak</strong><span>No photo needed</span>
+              </button>
+            </div>
+          ) : (
+            <div className="row wrap">
+              <label className={hasPhoto ? "btn ghost" : "btn"}>
+                {hasPhoto ? "Retake" : "Take a photo"}
+                <input type="file" accept="image/*" capture="environment" hidden disabled={busy} onChange={pick} />
+              </label>
+              <label className="btn ghost">
+                Choose from gallery
+                <input type="file" accept="image/*" hidden disabled={busy} onChange={pick} />
+              </label>
+              {!writing && <button type="button" className="btn ghost" disabled={busy} onClick={() => setWriting(true)}>Type or speak it</button>}
+            </div>
+          )}
+          {start && (
+            <>
+              <p className="card tip"><mark>Lay the page flat, in good light,</mark> and run your marker over the whole line.</p>
+              <LastSaved />
+            </>
+          )}
+          {writing && (
+            <div className="stack write">
+              <label className="field">Your line
+                <textarea dir="auto" rows={6} autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
+              </label>
+              <div><Mic verbatim onText={(said) => setTyped((t) => add(t, said))} /></div>
+              <p className="hint">Speak up to 30 seconds at a time, in your language. Check the words before saving.</p>
+              <SaveForm text={typed} onSaved={() => router.push("/library")} />
+            </div>
+          )}
+          {!writing && scan && <Scanner source={scan.source} corners={scan.corners} onDone={show} />}
           <canvas
-            ref={canvasRef} hidden={!hasPhoto} className="photo" aria-label="Book page. Drag to mark lines."
+            ref={canvasRef} hidden={!hasPhoto || writing} className="photo" aria-label="Book page. Drag to mark lines."
             onPointerDown={down} onPointerMove={stroke} onPointerUp={up} onPointerCancel={up}
           />
         </div>
 
-        {hasPhoto && (
+        {hasPhoto && !writing && (
           <div className="side">
             <p className="note" role="status">{note}</p>
             <div className="row wrap">
@@ -206,11 +251,12 @@ export default function Capture() {
                 <span className="hint">Read in {seconds} seconds.{firstPage && " Check where the two pages join."}</span>
               </label>
             )}
+            {text !== null && <div><Mic verbatim onText={(said) => setText((t) => add(t ?? "", said))} /></div>}
             {!!text && !firstPage && <button className="chip" onClick={nextPage}>Add next page</button>}
             {text !== null && <SaveForm key={reads} text={text} onSaved={() => router.push("/library")} />}
           </div>
         )}
-        {!hasPhoto && note && <p className="note" role="status">{note}</p>}
+        {!hasPhoto && !writing && !start && note && <p className="note" role="status">{note}</p>}
       </div>
     </main>
   );

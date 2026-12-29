@@ -5,8 +5,8 @@ import { Icon } from "./action";
 
 // Records a short clip and returns what was said. Browsers allow this only on https or localhost.
 // `round` is an icon button that records on a full screen, for the Ask bar. The others are for takeaways, which come back tidied.
-// `action` sits in a row of buttons.
-export default function Mic({ onText, round, action }: { onText: (text: string) => void; round?: boolean; action?: boolean }) {
+// `action` sits in a row of buttons. `verbatim` keeps the words as said, for a line from a book.
+export default function Mic({ onText, round, action, verbatim }: { onText: (text: string) => void; round?: boolean; action?: boolean; verbatim?: boolean }) {
   const recorder = useRef<MediaRecorder | null>(null);
   const [supported, setSupported] = useState(false);
   const [state, setState] = useState<"idle" | "recording" | "busy">("idle");
@@ -33,7 +33,7 @@ export default function Mic({ onText, round, action }: { onText: (text: string) 
         setState("busy");
         const form = new FormData();
         form.set("file", new Blob(chunks, { type: rec.mimeType.split(";")[0] }), "speech");
-        if (!round) form.set("clean", "1");
+        if (!round && !verbatim) form.set("clean", "1");
         const reply = await fetch("/api/transcribe", { method: "POST", body: form }).then((r) => r.json()).catch(() => ({ error: "No connection." }));
         if (reply.error) setError(reply.error);
         else if (reply.text) onText(reply.text);

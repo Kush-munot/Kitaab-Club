@@ -52,3 +52,7 @@ test-book-images/
 
 # Local Netlify folder
 .netlify
+
+# a reader's exported data, used by scripts/recommend-trial.mjs
+kitaab-club-backup-*.json
+tastedive.json

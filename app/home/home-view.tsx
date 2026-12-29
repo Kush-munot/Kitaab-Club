@@ -1,6 +1,7 @@
 import Link from "next/link";
 import "./home.css";
-import { Line, cite } from "@/lib/books";
+import { Line } from "@/lib/books";
+import LineCard from "../line-card";
 import ReadToday from "./read-today";
 import DeleteAccount from "./delete-account";
 import { DailyLine, SignOut } from "./daily-line";
@@ -31,20 +32,15 @@ export default function HomeView({ email, books, line }: Props) {
 
       <section>
         <h2 className="label">{line ? "Today’s line" : "A line to start with"}</h2>
-        <figure className="card quote">
-          {line ? (
-            <>
-              <p dir="auto">{line.body}</p>
-              <figcaption>{cite(line)}</figcaption>
-            </>
-          ) : (
-            <>
-              <p lang="sa"><mark>कर्मण्येवाधिकारस्ते</mark> <mark>मा फलेषु कदाचन।</mark></p>
-              <p className="muted">You have a right to your work, never to its fruits.</p>
-              <figcaption>Bhagavad Gita 2.47</figcaption>
-            </>
-          )}
-        </figure>
+        {line ? (
+          <ul className="lines"><LineCard key={line.id} line={line} /></ul>
+        ) : (
+          <figure className="card quote">
+            <p lang="sa"><mark>कर्मण्येवाधिकारस्ते</mark> <mark>मा फलेषु कदाचन।</mark></p>
+            <p className="muted">You have a right to your work, never to its fruits.</p>
+            <figcaption>Bhagavad Gita 2.47</figcaption>
+          </figure>
+        )}
       </section>
 
       <section className="hero-card">
@@ -61,7 +57,10 @@ export default function HomeView({ email, books, line }: Props) {
       </section>
 
       <section>
-        <h2 className="label">Your shelf</h2>
+        <div className="between">
+          <h2 className="label">Your shelf</h2>
+          {books.length > 0 && <Link href="/journey#books" className="see-all">See all</Link>}
+        </div>
         <div className="card">
           {books.length === 0 ? (
             <p>Your books appear here when you save a line.</p>
@@ -69,7 +68,7 @@ export default function HomeView({ email, books, line }: Props) {
             <ul className="bookshelf">
               {books.map((b, i) => (
                 <li key={b.id}>
-                  <div className="cover" style={{ background: colors[i], height: 190 - (i % 2) * 16 }}>{b.title}</div>
+                  <Link href={`/journey/${b.id}`} className="cover" style={{ background: colors[i], height: 190 - (i % 2) * 16 }}>{b.title}</Link>
                   <span className="muted">{b.count} {b.count === 1 ? "line" : "lines"}</span>
                 </li>
               ))}
