@@ -49,7 +49,7 @@ Read this index before changing how the app works. Each record says what was dec
 | `lib/language.ts` | The 23 languages, detection by script, which have a voice |
 | `supabase/migrations/` | Database schema |
 
-Product plan: [../FEATURES.md](../FEATURES.md). It is the original plan; some details differ from what was built. Setup: [../SETUP.md](../SETUP.md). How book recommendations were chosen: [book recommendations](../book-recommendations.md).
+Product plan: [../FEATURES.md](../FEATURES.md). It is the original plan; some details differ from what was built. Setup: [../SETUP.md](../SETUP.md).
 
 ## Checking a change
 

@@ -4,7 +4,7 @@
 
 ## Context
 
-Readers want to know what to read next, from the lines they save. The owner asked for a recommendation service and not a model's own suggestions. Big Book API claims English books only and allows 50 requests a day. TasteDive refuses requests from scripts, and took a Hindi title for an Indonesian book. Open Library has no "similar books", needs no key, and did not know the owner's Hindi book by title. See the trial in [book recommendations](../book-recommendations.md).
+Readers want to know what to read next, from the lines they save. The owner asked for a recommendation service and not a model's own suggestions. Big Book API claims English books only and allows 50 requests a day. TasteDive refuses requests from scripts, and took a Hindi title for an Indonesian book. Open Library has no "similar books", needs no key, and did not know the owner's Hindi book by title.
 
 ## Decision
 
