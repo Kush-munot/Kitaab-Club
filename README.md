@@ -6,7 +6,9 @@ Built for the Sarvam Year-End Hackathon. Track: **Read More** (a New Year resolu
 
 **Live app: https://kitaab-club.netlify.app**
 
-It needs a login. Create an account with any email address and a password of at least 8 characters, with a capital letter, a small letter, a digit and a symbol. No confirmation email is sent.
+**Demo video: https://youtu.be/VprTQHqgDQ8**
+
+No test account is needed. Go to https://kitaab-club.netlify.app/login and create an account with your own email: use a password of at least 8 characters, with a capital letter, a small letter, a digit and a symbol. No confirmation email is sent.
 
 You underline something in a book, photograph it, and never find it again. Kitaab Club turns the highlighted part of that photo into text you can keep.
 
@@ -94,7 +96,7 @@ More on the database and sign-in settings is in [docs/SETUP.md](docs/SETUP.md).
 
 ## Team
 
-- Kush Munot
+Solo project by Kush Munot.
 
 ## License
 
