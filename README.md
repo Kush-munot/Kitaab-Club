@@ -2,13 +2,17 @@
 
 **Padho. Save karo. Share karo.** Keep the lines you love from physical books.
 
-Built for the Sarvam Year-End Hackathon, Read More track.
+Built for the Sarvam Year-End Hackathon. Track: **Read More** (a New Year resolution).
+
+**Live app: https://kitaab-club.netlify.app**
+
+It needs a login. Create an account with any email address and a password of at least 8 characters, with a capital letter, a small letter, a digit and a symbol. No confirmation email is sent.
 
 You underline something in a book, photograph it, and never find it again. Kitaab Club turns the highlighted part of that photo into text you can keep.
 
 **A multimodal reading companion for Indian languages:** photograph a page, ask by voice, hear a line read aloud and translate it, in English and 22 Indian languages.
 
-## What works today
+## What it does
 
 - Landing page, email and password sign-in, and password reset
 - Photograph a page: marker highlights are detected, and you can add or erase them with a finger
@@ -35,7 +39,21 @@ The full plan is in [docs/FEATURES.md](docs/FEATURES.md).
 
 - Next.js 16 and React 19
 - Supabase for sign-in and Postgres, with Row Level Security
-- Sarvam: Parse (reading pages), Saaras (speech to text), Bulbul (text to speech), Sarvam-Translate, Sarvam-105B, Sarvam Prism (which saved lines fit your question) and Dictate (spoken book takeaways as clean text)
+- Sarvam for all the AI (below)
+
+## Sarvam products used
+
+| Product | Used for |
+|---|---|
+| Parse | Reading the highlighted parts of a page, and book covers |
+| Sarvam-105B | Theme tags, share captions, word meanings, cover details, recaps and book summaries |
+| Sarvam-Translate (`sarvam-translate:v1`) | Translating a saved line |
+| Bulbul (`bulbul:v3`) | Reading a line aloud |
+| Saaras (`saaras:v3`) | Speaking a line or a question |
+| Dictate | Turning a spoken book takeaway into clean text |
+| Prism | Finding the saved lines that fit your question, and ranking book suggestions |
+
+All calls are made from the server, so the API key never reaches the browser.
 
 ## Run it
 
@@ -73,6 +91,10 @@ More on the database and sign-in settings is in [docs/SETUP.md](docs/SETUP.md).
 - Looking up a word sends that saved line to Sarvam.
 - Speaking a takeaway sends the recording, with your book titles and authors for spelling, to Sarvam.
 - A daily line notification can show on a locked screen.
+
+## Team
+
+- Kush Munot
 
 ## License
 

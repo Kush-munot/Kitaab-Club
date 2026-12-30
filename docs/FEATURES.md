@@ -2,7 +2,7 @@
 
 *Padho. Save karo. Share karo.*
 
-Status: plan for the Sarvam Year-End Hackathon, written 25 Dec 2026. Nothing is built yet.
+Status: plan for the Sarvam Year-End Hackathon, written 25 Dec 2026. For what is built, see the [README](../README.md).
 Track: read more books. Submissions close 30 Dec.
 
 ## 1. Problem
